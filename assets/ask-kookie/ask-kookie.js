@@ -9,7 +9,7 @@
   const artwork='./assets/ask-kookie/kookie-original.webp';
   const heroArtwork='./assets/ask-kookie/kookie-hero.webp';
   const episodeOneThumbnail='./assets/ask-kookie/episode-01-do-does.webp';
-  let host=null,mode='',owner='',epoch=0,controllers=new Set(),busy=new Set(),data={},pending=null,activeEpisode=null,uiEvents=null;
+  let host=null,mode='',owner='',epoch=0,controllers=new Set(),busy=new Set(),data={},pending=null,activeEpisode=null,uiEvents=null,mediaAttempt=0,mediaTimer=null;
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const date=x=>x?new Date(x).toLocaleDateString('pt-BR'):'—';
@@ -50,7 +50,7 @@
       else query=query.order('id');
       const part=await request(query.range(offset,offset+499));all.push(...part);if(part.length<500)return all;}
   }
-  function stopMedia(){host?.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});}
+  function stopMedia(){mediaAttempt++;clearTimeout(mediaTimer);mediaTimer=null;activeEpisode=null;host?.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load();});}
   function reset(){epoch++;uiEvents?.abort();uiEvents=null;controllers.forEach(c=>c.abort());controllers.clear();stopMedia();if(host)host.replaceChildren();host=null;owner='';mode='';data={};pending=null;activeEpisode=null;busy.clear();}
   async function action(key,element,fn){
     if(busy.has(key)||!valid())return;
@@ -141,9 +141,37 @@
   async function play(id){
     const e=data.episodes.find(e=>e.id===id);if(!e)return;
     stopMedia();const player=byId('ak-player');activeEpisode=id;player.hidden=false;
-    player.innerHTML=`<button class="ak-secondary" data-ak-close>Fechar episódio</button><h2 tabindex="-1">${esc(e.title)}</h2><p>${esc(e.description)}</p>${e.video_url?'<p data-ak-loading>Preparando o vídeo…</p><video controls playsinline preload="none" hidden crossorigin="anonymous"></video>':'<p>Rascunho: o vídeo será adicionado pela professora.</p>'}${[['Explicação complementar',e.explanation],['Exemplos em inglês',e.examples],['Transcrição',e.transcript],['Pequeno desafio',e.challenge]].filter(x=>x[1]).map(([title,text])=>`<section><h3>${title}</h3><p class="ak-text">${esc(text)}</p></section>`).join('')}${mode==='student'&&e.status==='published'?`<button data-ak-watched="${e.id}" ${preview()?'disabled':''}>${data.views.some(v=>v.episode_id===id&&v.user_id===owner)?'Desmarcar assistido':'Marcar como assistido'}</button>`:''}`;
-    player.scrollIntoView({behavior:'smooth',block:'start'});player.querySelector('h2').focus({preventScroll:true});
-    if(e.video_url){const token=epoch;const [url,caption,poster]=await Promise.all([mediaUrl(e.video_url),e.captions_url?mediaUrl(e.captions_url):'',e.thumbnail_url?mediaUrl(e.thumbnail_url):(e.episode_number===1?episodeOneThumbnail:'')]);if(!valid(token)||activeEpisode!==id)return;const video=player.querySelector('video');if(!e.captions_url&&!e.video_url.startsWith('storage:'))video.removeAttribute('crossorigin');video.src=url;video.hidden=false;if(poster)video.poster=poster;if(caption){const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src=caption;track.default=true;video.append(track);}player.querySelector('[data-ak-loading]')?.remove();video.addEventListener('error',()=>message('O vídeo não pôde ser reproduzido. Verifique sua conexão e a disponibilidade do arquivo.',true));}
+    const token=epoch,attempt=mediaAttempt;
+    const current=()=>valid(token)&&activeEpisode===id&&mediaAttempt===attempt&&!player.hidden;
+    player.innerHTML=`<button type="button" class="ak-secondary" data-ak-close>Fechar episódio</button><h2 tabindex="-1">${esc(e.title)}</h2><p>${esc(e.description)}</p>${e.video_url?`<p data-ak-playback-status role="status" aria-live="polite">Preparando o vídeo…</p><video controls playsinline preload="metadata" aria-label="${esc(e.title)}"></video><div class="ak-row"><button type="button" data-ak-start hidden>Reproduzir vídeo</button><button type="button" class="ak-secondary" data-ak-retry="${esc(id)}" hidden>Tentar novamente</button></div>`:'<p>Rascunho: o vídeo será adicionado pela professora.</p>'}${[['Explicação complementar',e.explanation],['Exemplos em inglês',e.examples],['Transcrição',e.transcript],['Pequeno desafio',e.challenge]].filter(x=>x[1]).map(([title,text])=>`<section><h3>${title}</h3><p class="ak-text">${esc(text)}</p></section>`).join('')}${mode==='student'&&e.status==='published'?`<button data-ak-watched="${e.id}" ${preview()?'disabled':''}>${data.views.some(v=>v.episode_id===id&&v.user_id===owner)?'Desmarcar assistido':'Marcar como assistido'}</button>`:''}`;
+    player.scrollIntoView({behavior:'instant',block:'start'});player.querySelector('h2').focus({preventScroll:true});
+    if(!e.video_url)return;
+    const video=player.querySelector('video'),status=player.querySelector('[data-ak-playback-status]'),start=player.querySelector('[data-ak-start]'),retry=player.querySelector('[data-ak-retry]');
+    if(e.episode_number===1)video.poster=episodeOneThumbnail;
+    function feedback(text,error=false){if(!current())return;status.textContent=text;status.dataset.error=String(error);}
+    function failed(){if(!current())return;clearTimeout(mediaTimer);start.hidden=true;retry.hidden=false;feedback('Não foi possível carregar o vídeo. Confira sua conexão e toque em Tentar novamente.',true);}
+    function waiting(){if(!current())return;feedback('Carregando o vídeo…');clearTimeout(mediaTimer);mediaTimer=setTimeout(()=>{if(current()){feedback('O vídeo está demorando para carregar. Aguarde ou toque em Tentar novamente.');retry.hidden=false;}},20000);}
+    function startVideo(){
+      if(!current()||!video.getAttribute('src'))return;
+      start.hidden=false;waiting();
+      // A second explicit tap remains available when the mobile browser blocks playback after signing.
+      try{Promise.resolve(video.play()).catch(error=>{if(!current()||error.name==='AbortError')return;if(error.name==='NotAllowedError'){clearTimeout(mediaTimer);start.hidden=false;feedback('Vídeo pronto. Toque em Reproduzir vídeo para assistir.');}else failed();});}catch{failed();}
+    }
+    start.addEventListener('click',startVideo);
+    video.addEventListener('error',failed);
+    video.addEventListener('waiting',waiting);
+    video.addEventListener('stalled',waiting);
+    video.addEventListener('loadedmetadata',()=>{if(current()&&video.paused)feedback('Vídeo pronto. Toque em Reproduzir vídeo para assistir.');});
+    video.addEventListener('playing',()=>{if(current()){clearTimeout(mediaTimer);start.hidden=true;retry.hidden=true;feedback('');}});
+    video.addEventListener('pause',()=>{if(current()&&!video.error){clearTimeout(mediaTimer);start.hidden=false;feedback('Vídeo pausado. Toque em Reproduzir vídeo para continuar.');}});
+    try{
+      const url=await mediaUrl(e.video_url);if(!current())return;
+      if(e.captions_url)video.crossOrigin='anonymous';
+      video.src=url;video.load();startVideo();
+      // Optional artwork/captions must never prevent the video itself from opening.
+      if(e.thumbnail_url)mediaUrl(e.thumbnail_url).then(url=>{if(current())video.poster=url;}).catch(()=>{});
+      if(e.captions_url)mediaUrl(e.captions_url).then(url=>{if(!current())return;const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src=url;track.default=true;video.append(track);}).catch(()=>{if(current())message('A legenda não está disponível agora. O vídeo pode ser assistido sem ela.',true);});
+    }catch(error){if(current()){start.hidden=true;retry.hidden=false;feedback(errorText(error),true);}}
   }
   function bind(){
     uiEvents=new AbortController();const signal=uiEvents.signal;
@@ -155,6 +183,7 @@
       if(b.dataset.akScroll)byId(b.dataset.akScroll)?.scrollIntoView({behavior:'smooth'});
       if(b.hasAttribute('data-ak-refresh'))action('refresh',b,refresh);
       if(b.dataset.akPlay)action('play',b,()=>play(b.dataset.akPlay));
+      if(b.dataset.akRetry)action('play',b,()=>play(b.dataset.akRetry));
       if(b.hasAttribute('data-ak-close')){stopMedia();activeEpisode=null;byId('ak-player').hidden=true;byId('ak-library').scrollIntoView();}
       if(b.dataset.akEdit){editEpisode(b.dataset.akEdit);byId('ak-editor-section').scrollIntoView();}
       if(b.hasAttribute('data-ak-new'))editEpisode();

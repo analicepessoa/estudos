@@ -1,7 +1,7 @@
 // Service Worker — Analice Pessoa · English
 // Troque a versão (v1, v2...) sempre que publicar uma atualização do app,
 // para forçar os celulares a baixarem a versão nova.
-const CACHE = 'ap-english-v141';
+const CACHE = 'ap-english-v142';
 const PILOT_AUDIO_CACHE = 'ap-is08-static-audio-v1';
 
 self.addEventListener('message', (event) => {
@@ -24,8 +24,8 @@ self.addEventListener('message', (event) => {
 const APP_SHELL = [
   './',
   './index.html',
-  './assets/ask-kookie/ask-kookie.js?v=20261126.3',
-  './assets/ask-kookie/ask-kookie.css?v=20261126.3',
+  './assets/ask-kookie/ask-kookie.js?v=20261203.1',
+  './assets/ask-kookie/ask-kookie.css?v=20261203.1',
   './assets/ask-kookie/episode-01-do-does.webp',
   './assets/ask-kookie/kookie-hero.webp',
   './assets/azure-static-audio.js?v=135',
