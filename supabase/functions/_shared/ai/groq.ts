@@ -22,6 +22,7 @@ interface GroqChatResponse {
   }>;
   error?: {
     message?: string;
+    code?: string;
   };
 }
 
@@ -308,7 +309,7 @@ export class GroqProvider implements AIProvider {
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      const response = await fetch(GROQ_CHAT_URL, {
+      const send = (repair = false) => fetch(GROQ_CHAT_URL, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${this.apiKey}`,
@@ -317,10 +318,15 @@ export class GroqProvider implements AIProvider {
         body: JSON.stringify({
           model: this.model,
           messages: [
-            { role: "system", content: request.systemPrompt },
+            {
+              role: "system",
+              content: request.systemPrompt + (repair
+                ? '\nReturn only the required JSON object: {"reply":"Your short English response","corrections":[],"vocabulary":[]}. All three fields are mandatory. Use empty arrays when there is nothing to correct or explain. If you cannot answer a request, express that briefly in reply and still include both arrays.'
+                : ""),
+            },
             ...request.messages,
           ],
-          temperature: 0.65,
+          temperature: repair ? 0.2 : 0.65,
           max_completion_tokens: 520,
           reasoning_effort: "low",
           include_reasoning: false,
@@ -336,9 +342,20 @@ export class GroqProvider implements AIProvider {
         signal: controller.signal,
       });
 
-      const payload = await response.json().catch(
+      let response = await send();
+      let payload = await response.json().catch(
         () => ({}),
       ) as GroqChatResponse;
+
+      // A generated-schema failure may be transient; it is not a device error.
+      // Retry only once, within the original timeout, without accepting failed_generation.
+      if (response.status === 400 && (
+        payload.error?.code === "json_validate_failed" ||
+        String(payload.error?.message || "").includes("Generated JSON does not match the expected schema")
+      )) {
+        response = await send(true);
+        payload = await response.json().catch(() => ({})) as GroqChatResponse;
+      }
 
       if (!response.ok) {
         if (response.status === 429) {
