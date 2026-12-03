@@ -12,10 +12,10 @@ async function main(){
   if(req.url==='/fixture'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fixture);}
   let file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.statusCode=404;return res.end();}
-  res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));
+  res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html'})[path.extname(file)]||'application/octet-stream');const bytes=fs.readFileSync(file),range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);if(range){const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;res.statusCode=206;res.setHeader('Content-Range',`bytes ${start}-${end}/${bytes.length}`);res.setHeader('Accept-Ranges','bytes');return res.end(bytes.subarray(start,end+1));}res.end(bytes);
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await context.newPage(),errors=[];
   page.setDefaultTimeout(5000);
@@ -34,18 +34,22 @@ async function main(){
   const book=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/week1_app_content.json')));
   assert.deepEqual(await page.locator('.n84-story').allTextContents(),book.week.story.paragraphs);
   const player=page.locator('#n84-recording');
-  assert.ok((await player.getAttribute('src')).includes('week1-part1.mp3'));
+  assert.ok((await player.getAttribute('src')).includes('week1-complete.mp3'));
   await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
-  assert.ok(await player.evaluate(el=>el.duration>180&&el.duration<186),'first recording has its full duration');
-  await page.locator('[data-n84-part="1"]').click();
+  assert.ok(await player.evaluate(el=>el.duration>367&&el.duration<373),'combined recording has its full duration');
+  await player.evaluate(el=>el.play());
   await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await page.waitForFunction(()=>Boolean(document.querySelector('.n84-speaking')));
   await player.evaluate(el=>el.pause());assert.equal(await player.evaluate(el=>el.paused),true,'recorded audio can pause');
   await player.evaluate(el=>el.play());await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
   await page.locator('[data-n84-stop]').click();
   assert.equal(await player.evaluate(el=>el.paused&&el.currentTime===0),true,'stop pauses and returns to start');
-  await player.evaluate(el=>el.dispatchEvent(new Event('ended')));
-  assert.ok((await player.getAttribute('src')).includes('week1-part2.mp3'),'second part follows first');
+  const wordTiming=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week1-timings.json'))).timings.find(x=>x[1]>45&&x[2]-x[1]>.15);
+  await player.evaluate(el=>el.play());await player.evaluate(el=>el.pause());
+  await player.evaluate((el,t)=>{el.currentTime=(t[1]+t[2])/2;},wordTiming);
+  await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),wordTiming[0]);
   await page.locator('[data-n84-stop]').click();
+  assert.equal(await page.locator('.n84-speaking').count(),0,'stop removes the word highlight');
   await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=500);
   const positions=await page.evaluate(()=>({audio:document.querySelector('.n84-audio').getBoundingClientRect().top,bar:document.querySelector('.reading-topbar').getBoundingClientRect().bottom}));
   assert.ok(positions.audio>=positions.bar-5&&positions.audio<positions.bar+30,'audio control stays below the top bar when scrolling');
@@ -55,7 +59,7 @@ async function main(){
   const scroll=await page.locator('#reading-overlay').evaluate(e=>e.scrollTop);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#reading-overlay').evaluate(e=>e.scrollTop),scroll);
-  await page.locator('[data-n84-part="2"]').click();
+  await player.evaluate(el=>el.play());
   await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
   await page.evaluate(()=>window.previousRecording=document.querySelector('#n84-recording'));
   await page.getByRole('button',{name:'Fechar livro',exact:true}).click();
@@ -123,6 +127,16 @@ async function main(){
    await page.locator(`[data-n84-open="${n}"]`).last().click();await page.locator('.n84-story').first().waitFor();
    assert.equal(await page.locator('.n84-question').count(),0);
    if(n===2){
+    const second=page.locator('#n84-recording');assert.ok((await second.getAttribute('src')).includes('week2-complete.mp3'));
+    await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
+    assert.ok(await second.evaluate(el=>el.duration>538&&el.duration<542),'second week recording includes all three source files');
+    const timing=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week2-timings.json'))).timings.find(x=>x[1]>60&&x[2]-x[1]>.15);
+    await second.evaluate(el=>el.play());await page.waitForFunction(()=>Boolean(document.querySelector('.n84-speaking')));await second.evaluate(el=>el.pause());
+    await second.evaluate((el,t)=>{el.currentTime=(t[1]+t[2])/2;},timing);
+    await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),timing[0]);
+    await page.locator('[data-n84-stop]').click();assert.equal(await second.evaluate(el=>el.paused&&el.currentTime===0),true);
+   }
+   if(n===3){
     await page.locator('[data-n84-audio]').click();
     assert.ok((await page.evaluate(()=>audioPlayed.at(-1))).length>100);
     await page.locator('[data-n84-pause]').click();assert.equal(await page.locator('[data-n84-pause]').innerText(),'Continuar');

@@ -1,5 +1,11 @@
 # Handoff
 
+## 1984 — narração contínua e acompanhamento do texto, 03/12/2026
+
+- As gravações originais fornecidas para as semanas 1 e 2 são unidas em um MP3 por semana; o player nativo permite pausar, retomar e avançar, com botão Parar. Os WAVs originais permanecem na pasta de livros. As faixas são carregadas sob demanda e precisam de conexão.
+- Palavras da abertura e da história são realçadas conforme tempos aproximados obtidos por reconhecimento local e alinhados ao texto; 96,4% das palavras completas da semana 1 e 94,1% da semana 2 tiveram correspondência automática. Trechos sem correspondência não recebem destaque. O dicionário clicável é preservado. Áudios com voz do aparelho das semanas 3–6 continuam com seus controles anteriores, sem destaque sincronizado.
+- `scripts/prepare-1984-narration.py` documenta a conversão e o alinhamento com faster-whisper local; os arquivos de tempo são versionados e fazem parte do cache. Cache previsto: ap-english-v148. As gravações fornecidas não incluem o End of Chapter das semanas 1 e 2, que permanece no texto.
+
 ## 1984 — narração e controles, 03/12/2026
 
 - Semana 1 usa as duas gravações fornecidas, convertidas de WAV para MP3 mono 64 kbps; originais mantidos na pasta de livros. Reprodução nativa oferece pausa, retomada, avanço e troca automática entre partes, com controles fixos na leitura. Áudio sob demanda requer conexão.

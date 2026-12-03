@@ -1,9 +1,9 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 async function main(){
- const server=http.createServer((req,res)=>{let pathname=decodeURIComponent(req.url.split('?')[0]);if(pathname==='/')pathname='/index.html';const file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.statusCode=404;return res.end();}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));});
+ const server=http.createServer((req,res)=>{let pathname=decodeURIComponent(req.url.split('?')[0]);if(pathname==='/')pathname='/index.html';const file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.statusCode=404;return res.end();}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');const bytes=fs.readFileSync(file),range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/);if(range){const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;res.statusCode=206;res.setHeader('Content-Range',`bytes ${start}-${end}/${bytes.length}`);res.setHeader('Accept-Ranges','bytes');return res.end(bytes.subarray(start,end+1));}res.end(bytes);});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const page=await context.newPage();page.setDefaultTimeout(10000);
   const base=`http://127.0.0.1:${server.address().port}`;
@@ -16,7 +16,11 @@ async function main(){
   assert.equal(await page.locator('[data-n84-open="4"]').isDisabled(),true);
   await page.locator('#reading-library .n84-book [data-n84-open="1"]').click();
   const audio=page.locator('#n84-recording');await audio.waitFor();
-  await page.locator('[data-n84-part="1"]').click();await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await audio.evaluate(el=>el.play());await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  const timing=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week1-timings.json'))).timings.find(item=>item[1]>60&&item[2]-item[1]>.15);
+  await audio.evaluate(el=>el.pause());await audio.evaluate((el,item)=>{el.currentTime=(item[1]+item[2])/2;},timing);
+  try{await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),timing[0]);}
+  catch(error){console.error('Audio diagnostics:',await page.evaluate(()=>({status:document.getElementById('n84-audio-status')?.textContent,words:document.querySelectorAll('.n84-word').length,time:document.querySelector('#n84-recording')?.currentTime,active:document.querySelector('.n84-speaking')?.dataset.n84Index})),timing);throw error;}
   await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=600);
   const positions=await page.evaluate(()=>({audio:document.querySelector('.n84-audio').getBoundingClientRect().top,bar:document.querySelector('.reading-topbar').getBoundingClientRect().bottom}));
   assert.ok(positions.audio>=positions.bar-5&&positions.audio<positions.bar+30,'audio player remains accessible while reading');

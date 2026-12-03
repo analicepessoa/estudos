@@ -15,6 +15,18 @@ test('all Metamorphosis story words have offline dictionary meanings',()=>{
   for(const word of story.join(' ').toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g))assert.ok(dictionary[word.replace(/’/g,"'")],`week ${n}: ${word}`);
  }
 });
+test('narration timings match the chapter and stay in reading order',()=>{
+ for(let n=1;n<=2;n++){
+  const w=weeks[n-1].week,text=[w.chapter_opening.intro,...w.story.paragraphs,...w.end_of_chapter].join(' ');
+  const count=text.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g).length;
+  const data=JSON.parse(fs.readFileSync(path.join(root,`livros/1984/app/audio/week${n}-timings.json`)));
+  assert.equal(data.week,n);assert.equal(data.wordCount,count);assert.equal(data.matched,data.timings.length);
+  assert.ok(data.matched/count>.85,`week ${n}: insufficient word alignment`);
+  let previousIndex=-1,previousStart=-1;
+  for(const [index,start,end] of data.timings){assert.ok(index>previousIndex&&index<count);assert.ok(start>=previousStart&&end>start&&end<=data.duration+.5);previousIndex=index;previousStart=start;}
+  assert.ok(fs.statSync(path.join(root,`livros/1984/app/audio/week${n}-complete.mp3`)).size>100000);
+ }
+});
 test('all multiple choice, grammar, sequencing and reflection answer keys are consistent',()=>{
  for(const {week:w} of weeks){
   for(const q of w.quick_check)assert.ok((q.options||[true,false]).includes(q.answer));
@@ -31,7 +43,7 @@ test('reader and integration scripts parse',()=>{
  const files=['index.html'];
  if(fs.existsSync(path.join(root,'scratch/release-1984/index.html')))files.push('scratch/release-1984/index.html');
  for(const file of files){
-  const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.includes('assets/reading/reader-1984.js?v=147'));
+  const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.includes('assets/reading/reader-1984.js?v=148'));
   for(const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))if(!m[1].includes('src=')&&m[2].trim())new vm.Script(m[2]);
  }
 });
