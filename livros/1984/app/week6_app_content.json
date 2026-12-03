@@ -1,0 +1,417 @@
+{
+  "book": {
+    "display_title": "NINETEEN EIGHTY-FOUR",
+    "associated_title": "1984",
+    "subtitle": "A CEFR A2 Educational Adaptation of George Orwell",
+    "author": "George Orwell",
+    "cefr": "A2",
+    "cover_asset": "assets/cover_nineteen_eighty_four_a2.png",
+    "editorial_rule": "Simplify the English, not Orwell."
+  },
+  "week": {
+    "number": 6,
+    "of": 6,
+    "chapter_number": 6,
+    "title": "Room 101",
+    "main_language_focus": "Integrated A2 Review + Final Reflection",
+    "main_theme": "Fear, betrayal and total domination",
+    "chapter_opening": {
+      "intro": "The Party has attacked Winston's body. It has attacked his memories. It has attacked his idea of truth. One thing remains: his love for Julia. In Room 101, the Party will attack that too.",
+      "asset": "assets/week6_opening_room_101.png",
+      "alt_text": "In a cold interrogation room, Winston is strapped to a chair as O'Brien presents the mechanism that contains Winston's greatest fear."
+    },
+    "story": {
+      "paragraphs": [
+        "Winston is taken down a corridor.",
+        "The walls are white.",
+        "The lights are bright.",
+        "The air feels empty and cold.",
+        "He already knows where he is going.",
+        "Room 101.",
+        "Every prisoner fears this place.",
+        "But nobody knows exactly what is inside until the door opens for them.",
+        "O'Brien is waiting.",
+        "He looks calm.",
+        "He explains that Room 101 contains the worst thing in the world.",
+        "The worst thing is different for each person.",
+        "For one prisoner it may be drowning.",
+        "For another it may be fire.",
+        "For Winston, it is something else.",
+        "O'Brien shows him a metal cage.",
+        "Inside the cage are rats.",
+        "Winston freezes.",
+        "His fear becomes immediate and total.",
+        "He has always feared rats.",
+        "The fear is deeper than pain.",
+        "Deeper than reason.",
+        "O'Brien explains how the cage works.",
+        "The door of the cage can open directly in front of Winston's face.",
+        "The rats will go toward the only escape they can find.",
+        "Winston cannot think clearly.",
+        "He begs O'Brien to stop.",
+        "He promises anything.",
+        "He will confess anything.",
+        "He will agree to anything.",
+        "But O'Brien is not asking for information.",
+        "He is attacking the last private part of Winston.",
+        "The cage comes closer.",
+        "Winston sees the rats move.",
+        "He screams.",
+        "In that final moment, Winston no longer thinks about truth.",
+        "He no longer thinks about freedom.",
+        "He no longer thinks about resistance.",
+        "He thinks only about escape.",
+        "And then he says the words the Party needs.",
+        "Do it to Julia!",
+        "Not me!",
+        "Do it to Julia!",
+        "At that moment, something breaks inside him.",
+        "Winston has betrayed the person he loved most.",
+        "The Party has reached the deepest place inside him.",
+        "After Room 101, Winston is released.",
+        "Time passes.",
+        "He is free in the ordinary sense.",
+        "He can move through the city.",
+        "He can sit in public places.",
+        "He can drink.",
+        "But he is not the same man.",
+        "He often goes to the Chestnut Tree Café.",
+        "The café is quiet and almost empty.",
+        "He sits alone for long periods.",
+        "He drinks Victory Gin.",
+        "The taste is harsh.",
+        "But he drinks it easily now.",
+        "There is a large image of Big Brother nearby.",
+        "News comes from telescreens.",
+        "Winston listens.",
+        "His thoughts move slowly.",
+        "He no longer fights himself in the same way.",
+        "One day, Winston sees Julia again.",
+        "They meet in a public place.",
+        "The season is cold.",
+        "The world around them feels empty.",
+        "They walk together for a short time.",
+        "Their conversation is simple.",
+        "Their voices are flat.",
+        "Julia tells him what happened to her.",
+        "She says the Party broke her too.",
+        "Then she says something important.",
+        "I betrayed you.",
+        "Winston answers: I betrayed you too.",
+        "They both understand what that means.",
+        "It was not just words.",
+        "Each of them wanted the other person to suffer in their place.",
+        "That is the real betrayal.",
+        "They sit quietly for a moment.",
+        "There is no warmth between them now.",
+        "No secret connection.",
+        "No shared rebellion.",
+        "The private world they once created is gone.",
+        "Soon, they separate.",
+        "There is no plan to meet again.",
+        "There is no promise.",
+        "There is almost no emotion left.",
+        "Later, Winston returns to the Chestnut Tree Café.",
+        "He sits at his usual table.",
+        "He drinks gin.",
+        "Rain touches the windows.",
+        "The telescreen gives military news.",
+        "For a time, the result is uncertain.",
+        "Then a great victory is announced.",
+        "Oceania has won an important military success.",
+        "People react strongly.",
+        "Winston feels the emotion rise inside him.",
+        "He looks at the image of Big Brother.",
+        "The face is familiar.",
+        "Calm.",
+        "Powerful.",
+        "Protective.",
+        "Winston thinks about his long struggle.",
+        "He thinks about the years of doubt.",
+        "The diary.",
+        "Julia.",
+        "The paperweight.",
+        "O'Brien.",
+        "The Ministry of Love.",
+        "Room 101.",
+        "All of it seems distant now.",
+        "A feeling moves through him.",
+        "It is not resistance.",
+        "It is not private truth.",
+        "It is surrender.",
+        "It is peace of a terrible kind.",
+        "The last conflict inside him disappears.",
+        "A tear comes to his eye.",
+        "He has won the victory over himself.",
+        "He loves Big Brother."
+      ],
+      "secondary_illustration": {
+        "asset": "assets/week6_story_chestnut_tree_cafe.png",
+        "alt_text": "Winston sits alone in the Chestnut Tree Café beneath the gaze of Big Brother, drinking gin in a state of quiet defeat."
+      }
+    },
+    "end_of_chapter": [
+      "The Party has not only punished Winston.",
+      "It has entered the last private place inside him.",
+      "It has destroyed his love for Julia.",
+      "It has destroyed his resistance.",
+      "In the end, Winston is not simply silent.",
+      "He is not secretly pretending.",
+      "He does not keep a hidden truth alive.",
+      "He loves Big Brother."
+    ],
+    "quick_check": [
+      {
+        "type": "multiple_choice",
+        "question": "What is inside Room 101 for Winston?",
+        "options": [
+          "Fire",
+          "Deep water",
+          "Rats",
+          "A telescreen"
+        ],
+        "answer": "Rats"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does Winston say in the final moment of fear?",
+        "options": [
+          "I love Big Brother.",
+          "Do it to Julia!",
+          "Two plus two equals four.",
+          "Help me, Julia."
+        ],
+        "answer": "Do it to Julia!"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does Winston do after he is released?",
+        "options": [
+          "He rejoins the Brotherhood.",
+          "He hides with Julia.",
+          "He often sits in the Chestnut Tree Café and drinks gin.",
+          "He returns to Victory Mansions and writes again."
+        ],
+        "answer": "He often sits in the Chestnut Tree Café and drinks gin."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What do Julia and Winston admit when they meet again?",
+        "options": [
+          "They still love each other.",
+          "They both betrayed each other.",
+          "They want to escape together.",
+          "They were both members of the Brotherhood."
+        ],
+        "answer": "They both betrayed each other."
+      },
+      {
+        "type": "true_false",
+        "question": "Winston and Julia still have the same private bond when they meet again.",
+        "answer": false
+      },
+      {
+        "type": "multiple_choice",
+        "question": "Where does Winston spend much of his time at the end?",
+        "options": [
+          "The Ministry of Truth",
+          "The countryside",
+          "The Chestnut Tree Café",
+          "Mr. Charrington's shop"
+        ],
+        "answer": "The Chestnut Tree Café"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does Winston feel at the very end?",
+        "options": [
+          "A secret plan for rebellion",
+          "Love for Julia",
+          "Hatred for O'Brien",
+          "Love for Big Brother"
+        ],
+        "answer": "Love for Big Brother"
+      }
+    ],
+    "vocabulary": [
+      {
+        "word": "betray",
+        "pt": "trair"
+      },
+      {
+        "word": "fear",
+        "pt": "medo"
+      },
+      {
+        "word": "release",
+        "pt": "libertar / libertação"
+      },
+      {
+        "word": "defeat",
+        "pt": "derrota"
+      },
+      {
+        "word": "surrender",
+        "pt": "rendição"
+      },
+      {
+        "word": "café",
+        "pt": "café / cafeteria"
+      },
+      {
+        "word": "victory",
+        "pt": "vitória"
+      },
+      {
+        "word": "tear",
+        "pt": "lágrima"
+      },
+      {
+        "word": "bond",
+        "pt": "vínculo"
+      },
+      {
+        "word": "private",
+        "pt": "privado"
+      },
+      {
+        "word": "destroy",
+        "pt": "destruir"
+      },
+      {
+        "word": "love",
+        "pt": "amar / amor"
+      }
+    ],
+    "language_check": {
+      "story_order": {
+        "instruction": "Put the events in the correct order.",
+        "items": [
+          "Winston meets Julia again.",
+          "Winston enters Room 101.",
+          "Winston says Do it to Julia.",
+          "Winston spends time in the Chestnut Tree Café.",
+          "Winston loves Big Brother."
+        ],
+        "answer_order": [
+          "Winston enters Room 101.",
+          "Winston says Do it to Julia.",
+          "Winston spends time in the Chestnut Tree Café.",
+          "Winston meets Julia again.",
+          "Winston loves Big Brother."
+        ]
+      },
+      "integrated_review": {
+        "questions": [
+          {
+            "question": "Room 101 ______ the worst thing in the world for each prisoner.",
+            "options": [
+              "contains",
+              "containing"
+            ],
+            "answer": "contains"
+          },
+          {
+            "question": "Winston ______ Julia in the final moment of terror.",
+            "options": [
+              "betrays",
+              "betrayed"
+            ],
+            "answer": "betrayed"
+          },
+          {
+            "question": "After his release, Winston often ______ at the Chestnut Tree Café.",
+            "options": [
+              "sits",
+              "sat"
+            ],
+            "answer": "sits"
+          },
+          {
+            "question": "At the end of the novel, Winston ______ Big Brother.",
+            "options": [
+              "love",
+              "loves"
+            ],
+            "answer": "loves"
+          }
+        ]
+      }
+    },
+    "orwells_question": {
+      "question": "What did the Party really want from Winston in the end?",
+      "options": [
+        "His work.",
+        "His confession.",
+        "His hidden private self.",
+        "His money."
+      ],
+      "preferred_answer": "His hidden private self.",
+      "feedback": "The Party did not stop at forcing Winston to obey. It went further. It destroyed the last inner space where Winston could still love Julia and hate Big Brother."
+    },
+    "second_reflection": {
+      "question": "Is the ending only sad, or also terrifying in a deeper way?",
+      "options": [
+        "Only sad, because Winston dies.",
+        "Terrifying, because Winston does not die — he is changed inside."
+      ],
+      "preferred_answer": "Terrifying, because Winston does not die — he is changed inside.",
+      "feedback": "The ending is powerful because Winston survives physically, but the person who once resisted the Party is gone."
+    },
+    "optional_classroom_mission": {
+      "speaking": {
+        "question": "What is more frightening: pain, fear, or losing your private self?",
+        "sentence_starters": [
+          "I think the most frightening thing is...",
+          "In Winston's case...",
+          "The Party wins when..."
+        ]
+      },
+      "writing": {
+        "prompt": "Why is the final line of the novel so disturbing?",
+        "word_target": "70–90 words",
+        "blocking": false
+      }
+    },
+    "final_reflection": {
+      "question": "Who changes most in 1984?",
+      "options": [
+        "Winston only.",
+        "Julia only.",
+        "O'Brien only.",
+        "Many people change, but Winston's inner destruction is the most important transformation."
+      ],
+      "preferred_answer": "Many people change, but Winston's inner destruction is the most important transformation."
+    },
+    "learning_outcomes": [
+      "Understand what Room 101 represents.",
+      "Understand why Winston betrays Julia.",
+      "Recognize that the Party destroys private loyalty.",
+      "Understand how Winston and Julia have both been changed.",
+      "Recognize the importance of the Chestnut Tree Café.",
+      "Explain why the ending is psychologically terrifying.",
+      "Understand the final meaning of loving Big Brother."
+    ],
+    "completion_message": "You finished NINETEEN EIGHTY-FOUR. You followed Winston from private doubt to complete surrender. You learned English through a classic novel, but you also explored truth, memory, fear, power and freedom."
+  },
+  "implementation_notes": {
+    "primary_goal": "Story first. Learning around the story, not in the way of the story.",
+    "reading_rules": [
+      "Do not interrupt the story with mandatory exercises.",
+      "Allow the learner to read the full chapter before showing required questions.",
+      "Short page breaks or scene breaks are allowed for readability, but they must not insert tasks between story sections.",
+      "The secondary illustration may appear inside the story as visual support only, with no blocking question attached."
+    ],
+    "interaction_rules": [
+      "Quick Check, Language Check, Orwell's Question and Second Reflection appear only after End of Chapter.",
+      "Orwell's Question and Second Reflection must be multiple-choice or choice-based, not open writing.",
+      "Speaking and Writing are optional classroom activities and must never block progress.",
+      "Vocabulary should work best as tap-to-open cards, popovers or lightweight glossary support."
+    ],
+    "ui_tone": [
+      "Cold, oppressive, adult, literary.",
+      "Avoid playful or childish gamification.",
+      "Use strong contrast, muted grayscale and restrained red accents."
+    ]
+  }
+}

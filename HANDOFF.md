@@ -1,5 +1,11 @@
 # Handoff
 
+## 1984 completo — 03/12/2026
+
+- Semanas 5 e 6 integradas à leitura contínua de férias, com desbloqueio sequencial, ilustrações e dicionário offline ampliado. Semana 6 inclui ordenação, reflexão final por escolha e mensagem de conclusão do livro; escrita continua opcional.
+- Ambas as leituras permanecem até 21/01/2027 inclusive. Cache previsto ap-english-v146; recursos antigos e progresso preservados.
+- Testes de conteúdo/dicionário e fluxo de seis semanas aprovados; navegador verificou biblioteca conjunta, dicionário de A Metamorfose, prazo e layout móvel com dados fictícios.
+
 ## Leituras de férias — 03/12/2026
 
 - Trabalhando em worktree isolada baseada no portal público 1cc8c3c. Os pacotes originais permanecem na pasta de livros do checkout principal.

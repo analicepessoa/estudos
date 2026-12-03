@@ -1,0 +1,528 @@
+{
+  "book": {
+    "display_title": "NINETEEN EIGHTY-FOUR",
+    "associated_title": "1984",
+    "subtitle": "A CEFR A2 Educational Adaptation of George Orwell",
+    "author": "George Orwell",
+    "cefr": "A2",
+    "cover_asset": "assets/cover_nineteen_eighty_four_a2.png",
+    "editorial_rule": "Simplify the English, not Orwell."
+  },
+  "week": {
+    "number": 5,
+    "of": 6,
+    "chapter_number": 5,
+    "title": "Two Plus Two",
+    "main_language_focus": "Must / Have to / Believe / Know / Think",
+    "main_theme": "Reality, truth and control of the mind",
+    "chapter_opening": {
+      "intro": "Winston is now a prisoner. There are no windows. There is no darkness. There is no privacy. He does not know the time. Then the door opens. Winston sees O'Brien. For one second, he feels hope. Maybe O'Brien has been arrested too. But O'Brien looks at him calmly. Winston understands. O'Brien was never on his side.",
+      "asset": "assets/week5_opening_ministry_of_love.png",
+      "alt_text": "In a cold, clinical interrogation room inside the Ministry of Love, Winston sees O'Brien and realizes he has been betrayed."
+    },
+    "story": {
+      "paragraphs": [
+        "Winston does not know how long he has been inside the Ministry of Love.",
+        "There are no clocks.",
+        "There are no windows.",
+        "The lights never go off.",
+        "His cell is always bright.",
+        "Sometimes he is alone.",
+        "Sometimes other prisoners enter.",
+        "People come and go.",
+        "Nobody knows what will happen next.",
+        "Winston is hungry.",
+        "He is tired.",
+        "He is afraid.",
+        "But fear becomes normal inside the Ministry.",
+        "The prisoners do not talk much.",
+        "Telescreens watch them constantly.",
+        "Even a small movement can bring an order from the wall.",
+        "Sit still.",
+        "Do not speak.",
+        "Face forward.",
+        "There is nowhere to hide.",
+        "One day, a familiar man enters the cell.",
+        "It is Parsons.",
+        "Winston is surprised.",
+        "Parsons is one of the most loyal people he knows.",
+        "He always supports the Party.",
+        "He always praises Big Brother.",
+        "But now Parsons is a prisoner too.",
+        "What did you do? Winston asks.",
+        "Thoughtcrime, Parsons answers.",
+        "He says the words with shame.",
+        "He explains that he spoke while he was sleeping.",
+        "His little daughter heard him.",
+        "She reported him to the authorities.",
+        "Parsons is almost proud of her.",
+        "He believes she did the right thing.",
+        "Even now, he trusts the Party.",
+        "Winston looks at him.",
+        "The Party has created a world where a child can send her own father to prison.",
+        "And the father can still believe the system is right.",
+        "Other prisoners talk about one place.",
+        "Room 101.",
+        "When guards say the number, people change.",
+        "Some become silent.",
+        "Some become terrified.",
+        "One prisoner begins begging.",
+        "Not Room 101!",
+        "He offers information.",
+        "Names.",
+        "Secrets.",
+        "Anything.",
+        "He only wants to avoid that room.",
+        "Winston does not know what happens there.",
+        "But he remembers the number.",
+        "Then one day, O'Brien enters Winston's cell.",
+        "For a moment, Winston feels relief.",
+        "O'Brien!",
+        "He thinks O'Brien has finally been arrested.",
+        "Then O'Brien looks at him.",
+        "You knew this, Winston.",
+        "Winston understands.",
+        "O'Brien is not a prisoner.",
+        "He is part of this place.",
+        "Maybe he always was.",
+        "The Brotherhood.",
+        "The meetings.",
+        "The book.",
+        "Was any of it real?",
+        "Winston does not know anymore.",
+        "The questioning begins.",
+        "At first, different men ask Winston questions.",
+        "Then O'Brien becomes the central figure.",
+        "The process continues for days.",
+        "Or weeks.",
+        "Winston cannot know.",
+        "Pain, questions and exhaustion begin to mix together.",
+        "The purpose is not simply to punish him.",
+        "The Party wants something else.",
+        "O'Brien asks Winston about reality.",
+        "Can reality exist outside the human mind?",
+        "Winston says yes.",
+        "The world exists.",
+        "Facts exist.",
+        "The past happened.",
+        "Two plus two equals four.",
+        "O'Brien listens.",
+        "Then he explains the Party's position.",
+        "Reality exists inside the mind.",
+        "And if the Party controls people's minds, the Party controls reality.",
+        "Winston refuses to accept this.",
+        "O'Brien raises one hand.",
+        "He shows Winston four fingers.",
+        "How many fingers am I holding up?",
+        "Four.",
+        "O'Brien asks again.",
+        "What if the Party says there are five?",
+        "Winston answers: Four.",
+        "Pain follows.",
+        "Again: How many?",
+        "Four!",
+        "Again.",
+        "Again.",
+        "Winston knows what O'Brien wants him to say.",
+        "So Winston finally shouts: Five!",
+        "But that is not enough.",
+        "O'Brien understands.",
+        "Winston is saying five because he wants the pain to stop.",
+        "He still believes there are four.",
+        "The Party does not want a false answer.",
+        "It wants Winston's mind.",
+        "O'Brien explains: You must not only say what the Party says. You must believe it.",
+        "That idea frightens Winston more than punishment.",
+        "If the Party can make him truly see five fingers, what belongs to Winston?",
+        "What truth remains his?",
+        "The questioning continues.",
+        "O'Brien talks about the past.",
+        "If the Party says Oceania has always been at war with Eastasia, then that is the truth.",
+        "If every document says it, if every person accepts it, if no evidence remains, what can Winston use against the Party?",
+        "His memory?",
+        "O'Brien tells him his memory is defective.",
+        "Winston begins to doubt himself.",
+        "He remembers the photograph.",
+        "Jones.",
+        "Aaronson.",
+        "Rutherford.",
+        "For a few seconds, years ago, Winston had proof.",
+        "Now the photograph is gone.",
+        "Only his memory remains.",
+        "O'Brien tells him the photograph never existed.",
+        "Winston knows this is false.",
+        "Or he thinks he knows.",
+        "The difference becomes harder to hold.",
+        "O'Brien asks: Do you understand why we bring people here?",
+        "Winston thinks the answer is obedience.",
+        "The Party wants people to stop fighting.",
+        "O'Brien says no.",
+        "That is not enough.",
+        "The Party does not simply want prisoners to obey before they die.",
+        "A person can obey and still hate the Party.",
+        "A dead enemy who still hates Big Brother is a failure.",
+        "The Party wants complete victory.",
+        "Inside the mind.",
+        "O'Brien explains that the Party is interested in power.",
+        "Not wealth.",
+        "Not comfort.",
+        "Not happiness.",
+        "Power.",
+        "Power over bodies.",
+        "Power over history.",
+        "Power over language.",
+        "Power over reality.",
+        "And finally: power over the human mind.",
+        "Winston asks why.",
+        "Why create a world like this?",
+        "O'Brien describes a future without freedom.",
+        "Without private loyalty.",
+        "Without independent truth.",
+        "The Party will decide what is real.",
+        "The Party will decide what people remember.",
+        "The Party will decide what they love.",
+        "Winston feels sick.",
+        "He still believes there is something O'Brien cannot control.",
+        "He thinks human nature will fight back.",
+        "People need love.",
+        "Friendship.",
+        "Truth.",
+        "The Party cannot destroy everything forever.",
+        "O'Brien disagrees.",
+        "The Party can change human nature.",
+        "Time passes.",
+        "Winston changes physically.",
+        "He becomes thin and weak.",
+        "When he finally sees himself in a mirror, he is shocked.",
+        "He barely recognizes his own body.",
+        "He begins to cry.",
+        "O'Brien tells him that Winston himself chose this path by resisting the Party.",
+        "But Winston understands something else.",
+        "The Party has done this to him.",
+        "Later, his physical condition improves.",
+        "He eats.",
+        "He sleeps.",
+        "He becomes stronger.",
+        "The pain becomes less frequent.",
+        "Now another stage begins.",
+        "Winston studies.",
+        "He tries to control his own thoughts.",
+        "He writes statements such as: FREEDOM IS SLAVERY. TWO AND TWO MAKE FIVE.",
+        "He tries to accept them.",
+        "Sometimes he almost succeeds.",
+        "But deep inside him, something remains.",
+        "Julia.",
+        "Winston still loves Julia.",
+        "He has confessed many things.",
+        "He has given information.",
+        "He has accepted ideas he once hated.",
+        "But inside himself, he believes he has not betrayed Julia emotionally.",
+        "His feelings still belong to him.",
+        "One night, Winston dreams.",
+        "He calls her name.",
+        "Julia!",
+        "Immediately, he understands his mistake.",
+        "The Party now knows.",
+        "There is still a private place inside Winston.",
+        "There is still something he loves more than Big Brother.",
+        "O'Brien comes to him.",
+        "Winston admits the truth.",
+        "He hates Big Brother.",
+        "He still loves Julia.",
+        "O'Brien listens.",
+        "Then he says: You must learn to love Big Brother.",
+        "Winston realizes the process is not finished.",
+        "There is one final place.",
+        "A place he has heard about since entering the Ministry of Love.",
+        "A place every prisoner fears.",
+        "O'Brien tells the guards what comes next.",
+        "Room 101."
+      ],
+      "secondary_illustration": {
+        "asset": "assets/week5_story_four_fingers.png",
+        "alt_text": "O'Brien leans close to Winston in a harsh white interrogation room and holds up four fingers while Winston, exhausted and restrained, struggles to trust his own perception."
+      }
+    },
+    "end_of_chapter": [
+      "The Party has changed Winston's body.",
+      "It has changed many of his words.",
+      "It has made him doubt his own memory.",
+      "But one part of Winston still resists.",
+      "He still loves Julia.",
+      "He still hates Big Brother.",
+      "O'Brien knows that.",
+      "And Room 101 exists for what remains."
+    ],
+    "quick_check": [
+      {
+        "type": "multiple_choice",
+        "question": "Who reports Parsons to the authorities?",
+        "options": [
+          "Winston",
+          "His wife",
+          "His daughter",
+          "O'Brien"
+        ],
+        "answer": "His daughter"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "Why is Parsons in the Ministry of Love?",
+        "options": [
+          "He stole food.",
+          "He committed thoughtcrime while sleeping.",
+          "He helped Winston.",
+          "He joined the Brotherhood."
+        ],
+        "answer": "He committed thoughtcrime while sleeping."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What happens when prisoners hear Room 101?",
+        "options": [
+          "They become excited.",
+          "They become frightened.",
+          "They receive food.",
+          "They are released."
+        ],
+        "answer": "They become frightened."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "At first, what does Winston think when he sees O'Brien?",
+        "options": [
+          "O'Brien is there to rescue him.",
+          "O'Brien has also been arrested.",
+          "O'Brien is Big Brother.",
+          "O'Brien is Julia's father."
+        ],
+        "answer": "O'Brien has also been arrested."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "Why is not Winston saying five enough for O'Brien?",
+        "options": [
+          "Winston speaks too quietly.",
+          "O'Brien wants Winston to actually believe it.",
+          "The correct answer is six.",
+          "O'Brien cannot hear him."
+        ],
+        "answer": "O'Brien wants Winston to actually believe it."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does the Party want to control?",
+        "options": [
+          "Only Winston's actions",
+          "Only Winston's job",
+          "Winston's mind and his sense of reality",
+          "Only Winston's money"
+        ],
+        "answer": "Winston's mind and his sense of reality"
+      },
+      {
+        "type": "true_false",
+        "question": "Winston eventually stops loving Julia in this chapter.",
+        "answer": false
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What is the next place Winston will go?",
+        "options": [
+          "Victory Mansions",
+          "Ministry of Truth",
+          "Room 101",
+          "Mr. Charrington's shop"
+        ],
+        "answer": "Room 101"
+      }
+    ],
+    "vocabulary": [
+      {
+        "word": "prisoner",
+        "pt": "prisioneiro"
+      },
+      {
+        "word": "cell",
+        "pt": "cela"
+      },
+      {
+        "word": "pain",
+        "pt": "dor"
+      },
+      {
+        "word": "punishment",
+        "pt": "punição"
+      },
+      {
+        "word": "reality",
+        "pt": "realidade"
+      },
+      {
+        "word": "believe",
+        "pt": "acreditar"
+      },
+      {
+        "word": "truth",
+        "pt": "verdade"
+      },
+      {
+        "word": "mind",
+        "pt": "mente"
+      },
+      {
+        "word": "memory",
+        "pt": "memória"
+      },
+      {
+        "word": "obey",
+        "pt": "obedecer"
+      },
+      {
+        "word": "power",
+        "pt": "poder"
+      },
+      {
+        "word": "fear",
+        "pt": "medo"
+      }
+    ],
+    "language_check": {
+      "believe_know_think": {
+        "explanation": "These verbs are important in this chapter.",
+        "examples": [
+          "Winston knows he saw four fingers.",
+          "Winston thinks O'Brien cannot control everything.",
+          "The Party wants Winston to believe that two plus two can equal five."
+        ],
+        "questions": [
+          {
+            "question": "Winston ______ he remembers the photograph.",
+            "options": [
+              "knows",
+              "eats",
+              "opens"
+            ],
+            "answer": "knows"
+          },
+          {
+            "question": "O'Brien wants Winston to ______ the Party's version of reality.",
+            "options": [
+              "believe",
+              "walk",
+              "buy"
+            ],
+            "answer": "believe"
+          },
+          {
+            "question": "Winston ______ the Party cannot destroy human nature.",
+            "options": [
+              "thinks",
+              "drinks",
+              "writes"
+            ],
+            "answer": "thinks"
+          }
+        ]
+      },
+      "must_have_to": {
+        "questions": [
+          {
+            "question": "Prisoners ______ obey the guards.",
+            "options": [
+              "have to",
+              "can choose to"
+            ],
+            "answer": "have to"
+          },
+          {
+            "question": "According to O'Brien, Winston ______ change the way he thinks.",
+            "options": [
+              "must",
+              "does not have to"
+            ],
+            "answer": "must"
+          },
+          {
+            "question": "Winston believes reality ______ exist independently of the Party.",
+            "options": [
+              "can",
+              "must not"
+            ],
+            "answer": "can"
+          }
+        ]
+      }
+    },
+    "orwells_question": {
+      "question": "What does O'Brien really want from Winston?",
+      "options": [
+        "Information about Julia.",
+        "Winston's money.",
+        "Simple obedience.",
+        "Control over what Winston believes is true."
+      ],
+      "preferred_answer": "Control over what Winston believes is true.",
+      "feedback": "O'Brien does not want Winston to say five while secretly seeing four. He wants Winston to see five. The Party's greatest victory is not controlling a person's actions. It is controlling the person's reality."
+    },
+    "second_reflection": {
+      "question": "Which is more powerful?",
+      "options": [
+        "Making someone say something false.",
+        "Making someone believe something false is true."
+      ],
+      "preferred_answer": "Making someone believe something false is true.",
+      "feedback": "If Winston lies, a private truth still survives inside him. If the Party changes what Winston believes, there may be no private truth left."
+    },
+    "optional_classroom_mission": {
+      "speaking": {
+        "question": "Imagine someone says: Reality is whatever the most powerful person says it is. Do you agree?",
+        "sentence_starters": [
+          "I agree / disagree because...",
+          "A fact...",
+          "Power..."
+        ]
+      },
+      "writing": {
+        "prompt": "Why is obedience not enough for the Party?",
+        "word_target": "60–80 words",
+        "blocking": false
+      }
+    },
+    "learning_outcomes": [
+      "Understand why Parsons is arrested.",
+      "Understand why Room 101 creates fear.",
+      "Recognize O'Brien's real role.",
+      "Explain why the four-finger scene matters.",
+      "Understand the difference between saying something and believing it.",
+      "Understand why the Party wants control of reality.",
+      "Explain why Winston's memory is attacked.",
+      "Recognize why Julia remains important.",
+      "Understand why Winston's reeducation is not complete."
+    ],
+    "next_week": {
+      "chapter": "Chapter 6 — Room 101",
+      "teaser": "The Party has attacked Winston's body. It has attacked his memories. It has attacked his idea of truth. One thing remains: his love for Julia. Room 101 will attack that too."
+    }
+  },
+  "implementation_notes": {
+    "primary_goal": "Story first. Learning around the story, not in the way of the story.",
+    "reading_rules": [
+      "Do not interrupt the story with mandatory exercises.",
+      "Allow the learner to read the full chapter before showing required questions.",
+      "Short page breaks or scene breaks are allowed for readability, but they must not insert tasks between story sections.",
+      "The secondary illustration may appear inside the story as visual support only, with no blocking question attached."
+    ],
+    "interaction_rules": [
+      "Quick Check, Language Check, Orwell's Question and Second Reflection appear only after End of Chapter.",
+      "Orwell's Question and Second Reflection must be multiple-choice or choice-based, not open writing.",
+      "Speaking and Writing are optional classroom activities and must never block progress.",
+      "Vocabulary should work best as tap-to-open cards, popovers or lightweight glossary support."
+    ],
+    "ui_tone": [
+      "Cold, oppressive, adult, literary.",
+      "Avoid playful or childish gamification.",
+      "Use strong contrast, muted grayscale and restrained red accents."
+    ]
+  }
+}

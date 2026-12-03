@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   const BASE='livros/1984/app/';
-  const WEEKS=[1,2,3,4];
+  const WEEKS=[1,2,3,4,5,6];
   const END=Date.parse('2027-01-22T00:00:00-03:00');
   const START=Date.parse('2026-10-21T00:00:00-03:00');
-  const STAGES=['Quick Check','Words from the Chapter','Language Check',"Orwell’s Question",'Second Reflection','Optional Classroom Mission'];
+  const STAGES=['Quick Check','Words from the Chapter','Language Check',"Orwell’s Question",'Second Reflection','Optional Classroom Mission','Final Reflection'];
   // Confirmed by the teacher's dashboard screenshots and explicit correction.
   const HONOURS={'IQ19/0013':['Carlos','Emiliana'],'IS08/0008':['Kauã Vitor','Maria Eduarda']};
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +25,7 @@
     const values=Array.isArray(markers)?markers:[];
     if(!values.some(value=>String(value).startsWith('reading__1984_')))return '';
     const done=WEEKS.filter(n=>values.includes(marker(n))).length;
-    return done===WEEKS.length?'1984 · semanas 1–4 concluídas':`1984 · ${done} de ${WEEKS.length} capítulos concluídos`;
+    return done===WEEKS.length?'1984 · livro concluído':`1984 · ${done} de ${WEEKS.length} capítulos concluídos`;
   }};
 
   async function load(){
@@ -58,7 +58,7 @@
       if(request!==renderId||identity()!==owner)return;
       const done=WEEKS.filter(complete).length,next=WEEKS.find(n=>!complete(n))||WEEKS.length;
       const action=available()?`<button class="btn" type="button" data-n84-open="${next}">${done===WEEKS.length?'Revisar leitura':'Abrir o livro'}</button>`:'<p>O período de leitura terminou. Seu progresso continua salvo.</p>';
-      container.innerHTML=`<article class="n84-book"><img src="${BASE}assets/cover_nineteen_eighty_four_a2.webp" alt="Capa de Nineteen Eighty-Four, 1984"><div><small>Leitura atual · CEFR A2 · George Orwell</small><h3>NINETEEN EIGHTY-FOUR <span>1984</span></h3><p>Em uma cidade onde todos são vigiados, Winston começa a fazer perguntas perigosas. Você teria coragem de pensar diferente?</p><p>Jornada de 6 semanas · até 21/01/2027<br>Semanas 1–4 disponíveis · ${done} de 4 concluídas</p>${action}</div></article><div class="reading-weeks">${weeks.map(({week:w})=>`<button class="reading-week-row" type="button" data-n84-open="${w.number}" ${!unlocked(w.number)||!available()?'disabled':''}><div class="reading-week-number">0${w.number}</div><div class="reading-week-copy"><strong>${safe(w.title)}</strong><span>${complete(w.number)?'Capítulo concluído':unlocked(w.number)?'Disponível para leitura':`Conclua a Semana ${w.number-1} para desbloquear`} · ${safe(w.main_language_focus)}</span></div><span aria-hidden="true">${complete(w.number)?'✓':unlocked(w.number)?'›':'🔒'}</span></button>`).join('')}<div class="n84-coming">Semanas 5–6: em breve. Suas conclusões desbloqueiam a continuação.</div></div>${honoursHtml()}`;
+      container.innerHTML=`<article class="n84-book"><img src="${BASE}assets/cover_nineteen_eighty_four_a2.webp" alt="Capa de Nineteen Eighty-Four, 1984"><div><small>Leitura atual · CEFR A2 · George Orwell</small><h3>NINETEEN EIGHTY-FOUR <span>1984</span></h3><p>Em uma cidade onde todos são vigiados, Winston começa a fazer perguntas perigosas. Você teria coragem de pensar diferente?</p><p>Jornada de 6 semanas · até 21/01/2027<br>Semanas 1–6 disponíveis · ${done} de 6 concluídas</p>${action}</div></article><div class="reading-weeks">${weeks.map(({week:w})=>`<button class="reading-week-row" type="button" data-n84-open="${w.number}" ${!unlocked(w.number)||!available()?'disabled':''}><div class="reading-week-number">0${w.number}</div><div class="reading-week-copy"><strong>${safe(w.title)}</strong><span>${complete(w.number)?'Capítulo concluído':unlocked(w.number)?'Disponível para leitura':`Conclua a Semana ${w.number-1} para desbloquear`} · ${safe(w.main_language_focus)}</span></div><span aria-hidden="true">${complete(w.number)?'✓':unlocked(w.number)?'›':'🔒'}</span></button>`).join('')}<div class="n84-coming">Conclua cada capítulo para desbloquear a continuação.</div></div>${honoursHtml()}`;
       container.insertAdjacentHTML('afterbegin','<aside class="n84-vacation"><h3>📚 Leia nas férias!</h3><p>Escolha uma história e leia no seu ritmo. Os dois livros ficam disponíveis até 21/01/2027.</p></aside>');
       container.insertAdjacentHTML('beforeend','<section id="metamorphosis-library"><h2>A Metamorfose</h2></section>');
       await oldLibrary(document.getElementById('metamorphosis-library'));
@@ -68,7 +68,7 @@
     if(!eligible())return;
     const next=WEEKS.find(n=>!complete(n));
     const title=document.getElementById('home-reading-title'),detail=document.getElementById('home-reading-detail');
-    if(title)title.textContent=next?`1984 · Semana ${next} disponível`:'1984 · semanas 1–4 concluídas';
+    if(title)title.textContent=next?`1984 · Semana ${next} disponível`:'1984 · livro concluído';
     if(detail)detail.textContent=next?'Leia no seu ritmo. Toque nas palavras para ver o significado.':'Sua leitura continua nas próximas semanas. Progresso preservado.';
     if(!available()){
       if(title)title.textContent='1984 · período encerrado';
@@ -110,7 +110,7 @@
       document.getElementById('reading-overlay-subtitle').textContent=`Week ${week} · ${session.data.week.title}`;
       overlay().classList.remove('hidden');
       if(has('story')&&!complete(week)){
-        session.stage=Number.isInteger(session.answers._stage)?Math.max(0,Math.min(5,session.answers._stage)):0;
+        session.stage=Number.isInteger(session.answers._stage)?Math.max(0,Math.min(session.data.week.final_reflection?6:5,session.answers._stage)):0;
         activities();
       }else read();
     }catch(error){alert('Não foi possível abrir o capítulo. Confira sua conexão e tente novamente.');}
@@ -176,7 +176,7 @@
   function read(){
     if(!valid())return close();
     const w=session.data.week;
-    const insertAt={1:115,2:174,3:160,4:162}[session.week];
+    const insertAt={1:115,2:174,3:160,4:162,5:90,6:53}[session.week];
     view(`<article class="n84-reader"><small>Week ${w.number} of 6 · Chapter ${w.chapter_number}</small><h1>${safe(w.title)}</h1><div class="n84-audio"><button type="button" data-n84-audio><i class="fa-solid fa-volume-high"></i> Ouvir capítulo</button><span id="n84-audio-status" aria-live="polite">Áudio em inglês, com a voz disponível no seu aparelho.</span></div><p class="n84-hint">Toque em qualquer palavra em inglês para ver uma explicação em português, sem sair da leitura.</p><p>${words(w.chapter_opening.intro)}</p><img class="n84-illustration" src="${BASE+w.chapter_opening.asset}" alt="${safe(w.chapter_opening.alt_text)}"><hr>${w.story.paragraphs.map((p,i)=>`${i===insertAt?`<img class="n84-illustration ${w.number===3?'n84-warm':''}" src="${BASE+w.story.secondary_illustration.asset}" alt="${safe(w.story.secondary_illustration.alt_text)}">`:''}<p class="n84-story">${words(p)}</p>`).join('')}<section class="n84-end"><small>End of Chapter</small>${w.end_of_chapter.map(p=>`<p>${words(p)}</p>`).join('')}<button type="button" class="n84-primary" data-n84-story-done>Concluir leitura e ir para as atividades</button></section></article>`,'story');
     const owner=session.owner;
     requestAnimationFrame(()=>{if(valid()&&session.owner===owner&&session.mode==='story')overlay().scrollTo({top:Number(session.answers._scroll)||0});});
@@ -190,6 +190,7 @@
         result.push({...q,options:choices,id:`${name}_${i}`});
       }
       if(group.order_items)group.order_items.forEach((item,i)=>result.push({id:`${name}_order_${i}`,question:`${i+1}. Qual evento vem nesta posição da história?`,options:group.order_items.map(x=>x.event),answer:group.order_items.find(x=>x.id===group.answer[i]).event}));
+      if(group.items&&group.answer_order)group.answer_order.forEach((answer,i)=>result.push({id:`${name}_order_${i}`,question:`${i+1}. Qual evento vem nesta posição da história?`,options:group.items,answer}));
     }
     return result;
   }
@@ -198,6 +199,7 @@
     if(stage===0)return w.quick_check.map((q,i)=>({...q,id:`quick_${i}`,options:q.options||[true,false]}));
     if(stage===2)return languageQuestions();
     if(stage===3||stage===4)return [{...(stage===3?w.orwells_question:w.second_reflection),id:stage===3?'orwell':'reflection',reflect:true}];
+    if(stage===6&&w.final_reflection)return [{...w.final_reflection,id:'final_reflection',reflect:true}];
     return [];
   }
   function stageResult(stage=session.stage){
@@ -224,7 +226,8 @@
     if(stage===2)html=Object.entries(w.language_check).map(([key,g])=>`<h3>${safe(key.replaceAll('_',' '))}</h3>${g.explanation?`<p>${safe(g.explanation)}</p>`:''}${g.words?`<p>${g.words.map(safe).join(' · ')}</p>`:''}${(g.examples||g.example||[]).map(e=>`<p>${safe(e)}</p>`).join('')}`).join('');
     if(stage===5)html=`<p>Opcional: propostas para aula ou tarefa complementar. Não é preciso escrever para liberar a próxima semana.</p><details><summary>Speaking</summary><p>${safe(w.optional_classroom_mission.speaking.question)}</p>${w.optional_classroom_mission.speaking.sentence_starters.map(p=>`<p>${safe(p)}</p>`).join('')}</details><section class="n84-thoughts"><h3>Pensamentos finais e conclusão · ${safe(w.optional_classroom_mission.writing.word_target)}</h3><p>${safe(w.optional_classroom_mission.writing.prompt)}</p><label for="n84-optional-thoughts">Escreva seus pensamentos finais e sua conclusão</label><textarea id="n84-optional-thoughts" maxlength="1500" placeholder="Write here…">${safe(session.answers.optionalThoughts||'')}</textarea><small>Ao concluir a semana, seu texto será enviado como atividade para o relatório da professora.</small></section>`;
     html+=questions().map(questionHtml).join('');
-    view(`<section class="n84-reader"><small>Week ${w.number} · After reading · ${stage+1}/6</small><h2>${STAGES[stage]}</h2>${html}<div class="n84-navigation">${stage>0?'<button type="button" data-n84-previous>Voltar</button>':''}<button type="button" class="n84-primary" data-n84-next>${stage===5?'Concluir semana '+w.number:'Continuar'}</button></div><p id="n84-gate" aria-live="polite"></p></section>`,'activities');
+    const finalStage=w.final_reflection?6:5;
+    view(`<section class="n84-reader"><small>Week ${w.number} · After reading · ${stage+1}/${finalStage+1}</small><h2>${STAGES[stage]}</h2>${html}<div class="n84-navigation">${stage>0?'<button type="button" data-n84-previous>Voltar</button>':''}<button type="button" class="n84-primary" data-n84-next>${stage===finalStage?'Concluir semana '+w.number:'Continuar'}</button></div><p id="n84-gate" aria-live="polite"></p></section>`,'activities');
     questions().forEach(paintAnswer);
   }
   function paintAnswer(q){
@@ -233,7 +236,7 @@
     const selected=q.options[i],el=page().querySelector(`[data-question="${q.id}"]`);
     if(!el)return;
     el.querySelectorAll('[data-n84-answer]').forEach((b,n)=>{b.setAttribute('aria-pressed',String(n===i));b.disabled=true;});
-    const feedback=q.reflect?(typeof q.feedback==='string'?q.feedback:q.feedback[selected===q.preferred_answer?'preferred':'other']):selected===q.answer?'Correto.':'Resposta registrada. Revise o capítulo antes de fazer uma nova tentativa.';
+    const feedback=q.reflect?(typeof q.feedback==='string'?q.feedback:q.feedback?.[selected===q.preferred_answer?'preferred':'other']||'Obrigado por refletir sobre a história.'):selected===q.answer?'Correto.':'Resposta registrada. Revise o capítulo antes de fazer uma nova tentativa.';
     el.querySelector('.n84-feedback').textContent=feedback;
   }
   function finish(){
@@ -252,7 +255,8 @@
       persist('complete',xp);
     }
     const w=session.data.week,next=session.week+1;
-    view(`<section class="n84-reader n84-end"><small>Week ${w.number} completed</small><h1>Capítulo concluído</h1><p>${preview()?'Prévia da professora: nenhum progresso de aluno foi alterado.':'Sua conclusão foi registrada neste aparelho. O portal sincroniza o progresso com a nuvem.'}</p><h2>${safe(w.next_week.chapter)}</h2><p>${safe(w.next_week.teaser)}</p>${next<=4?`<button type="button" class="n84-primary" data-n84-open="${next}">Continuar para a Semana ${next}</button>`:'<p>Semana 5 em breve. Sua conclusão já deixa a continuação preparada.</p>'}<div class="n84-navigation"><button type="button" data-n84-close>Voltar à biblioteca</button></div></section>`,'done');
+    const ending=w.next_week?`<h2>${safe(w.next_week.chapter)}</h2><p>${safe(w.next_week.teaser)}</p><button type="button" class="n84-primary" data-n84-open="${next}">Continuar para a Semana ${next}</button>`:`<h2>Livro concluído</h2><p>${safe(w.completion_message)}</p>`;
+    view(`<section class="n84-reader n84-end"><small>Week ${w.number} completed</small><h1>Capítulo concluído</h1><p>${preview()?'Prévia da professora: nenhum progresso de aluno foi alterado.':'Sua conclusão foi registrada neste aparelho. O portal sincroniza o progresso com a nuvem.'}</p>${ending}<div class="n84-navigation"><button type="button" data-n84-close>Voltar à biblioteca</button></div></section>`,'done');
     updateHome();
   }
   function dictionary(word){
@@ -307,7 +311,7 @@
         return;
       }
       persist(`stage_${session.stage}`);
-      if(session.stage===5)return finish();
+      if(session.stage===(session.data.week.final_reflection?6:5))return finish();
       session.stage++;activities();
     }
   });
