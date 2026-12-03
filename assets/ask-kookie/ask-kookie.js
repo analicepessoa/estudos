@@ -137,7 +137,25 @@
       ${field('duration_seconds','Duração em segundos',e.duration_seconds,'number','min="1" max="7200"')}${area('explanation','Explicação complementar',e.explanation)}${area('examples','Exemplos em inglês',e.examples,10000)}${area('transcript','Transcrição',e.transcript,50000)}${area('challenge','Pequeno desafio (opcional)',e.challenge,4000)}<label>Status<select name="status"><option value="draft" ${e.status==='draft'?'selected':''}>Rascunho</option><option value="published" ${e.status==='published'?'selected':''}>Publicado</option></select></label><fieldset class="ak-linkset"><legend>Vincular dúvidas relacionadas</legend>${data.questions.map(q=>`<label><input type="checkbox" name="questions" value="${q.id}" ${linked.includes(q.id)?'checked':''}>${esc(studentName(q.user_id)+': '+q.question)}</label>`).join('')||'<p>Ainda não há dúvidas recebidas.</p>'}</fieldset><button>Salvar episódio e vínculos</button><small>Publicar exige descrição, vídeo e duração. Para despublicar, escolha Rascunho e salve. Arquivos enviados usam nomes únicos e não substituem vídeos anteriores.</small>`;
   }
   function safeMedia(value){if(!value)return '';if(/^storage:[a-zA-Z0-9/_.-]+$/.test(value)&&!value.includes('..'))return value;try{const url=new URL(value);if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;}catch{}throw new Error('INVALID_MEDIA');}
-  async function mediaUrl(value){value=safeMedia(value);if(!value.startsWith('storage:'))return value;const token=epoch;const result=await bounded(sbClient.storage.from(bucket).createSignedUrl(value.slice(8),3600));if(!valid(token))throw new Error('STALE');if(result.error)throw result.error;return result.data.signedUrl;}
+  async function mediaUrl(value){
+    value=safeMedia(value);if(!value.startsWith('storage:'))return value;
+    const episode=data.episodes.find(e=>['video_url','thumbnail_url','captions_url'].some(field=>e[field]===value));
+    const field=episode&&['video_url','thumbnail_url','captions_url'].find(field=>episode[field]===value);
+    if(!episode||!field)throw {code:'AK_MEDIA_UNAVAILABLE'};
+    const token=epoch;
+    const result=await bounded(sbClient.functions.invoke('ask-kookie-media',{body:{episodeId:episode.id,kind:field.replace('_url','')}}));
+    if(!valid(token))throw new Error('STALE');
+    if(result.error){let code=result.error.context?.status===401?'AK_MEDIA_AUTH':'AK_MEDIA_REQUEST';try{const payload=await result.error.context?.json();if(/^AK_MEDIA_[A-Z_]+$/.test(payload?.error?.code))code=payload.error.code;}catch{}throw {code};}
+    if(typeof result.data?.signedUrl!=='string')throw {code:'AK_MEDIA_REQUEST'};
+    return safeMedia(result.data.signedUrl);
+  }
+  function playbackError(error){
+    if(error?.code==='AK_MEDIA_AUTH')return 'Sua sessão precisa ser renovada para liberar o vídeo. Entre novamente no portal. Código: AK_MEDIA_AUTH.';
+    if(error?.code==='AK_MEDIA_ACCESS')return 'Este episódio não está disponível para sua conta. Atualize a lista ou avise a professora. Código: AK_MEDIA_ACCESS.';
+    if(error?.message==='TIMEOUT')return 'O servidor demorou para liberar o vídeo. Toque em Tentar novamente. Código: AK_MEDIA_TIMEOUT.';
+    const code=/^AK_MEDIA_[A-Z_]+$/.test(error?.code)?error.code:'AK_MEDIA_REQUEST';
+    return 'Não foi possível liberar o vídeo agora. Toque em Tentar novamente e informe este código à professora se continuar: '+code+'.';
+  }
   async function play(id){
     const e=data.episodes.find(e=>e.id===id);if(!e)return;
     stopMedia();const player=byId('ak-player');activeEpisode=id;player.hidden=false;
@@ -171,7 +189,7 @@
       // Optional artwork/captions must never prevent the video itself from opening.
       if(e.thumbnail_url)mediaUrl(e.thumbnail_url).then(url=>{if(current())video.poster=url;}).catch(()=>{});
       if(e.captions_url)mediaUrl(e.captions_url).then(url=>{if(!current())return;const track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src=url;track.default=true;video.append(track);}).catch(()=>{if(current())message('A legenda não está disponível agora. O vídeo pode ser assistido sem ela.',true);});
-    }catch(error){if(current()){start.hidden=true;retry.hidden=false;feedback(errorText(error),true);}}
+    }catch(error){if(current()){start.hidden=true;retry.hidden=false;feedback(playbackError(error),true);}}
   }
   function bind(){
     uiEvents=new AbortController();const signal=uiEvents.signal;

@@ -46,3 +46,14 @@ Limites: claims SQL definidos diretamente não substituem login de duas contas r
 Não há fila offline de perguntas: falhas preservam o texto em memória, mas fechar/recarregar antes do envio pode descartá-lo. Listas atualizam ao abrir, após ações ou manualmente; sem notificações automáticas. Uploads não associados podem exigir limpeza administrativa; sem exclusão automática de órfãos.
 
 Advisors não apontaram novos problemas para o módulo. Permanecem observações anteriores: helper administrativo DEFINER booleano público, proteção de senhas vazadas desativada, tabelas privadas de áudio sem políticas e escrita pública em `app_content`, não usada pelo módulo. Permissões antigas não foram alteradas.
+
+
+## Liberação de mídia no servidor — 20261203.4
+
+O frontend solicita `ask-kookie-media` com apenas `episodeId` e `kind` (video, thumbnail ou captions). A Edge Function valida o JWT pelo Auth existente e consulta o episódio com o JWT do próprio aluno, sujeito ao RLS. Somente depois de obter a linha autorizada utiliza um cliente servidor separado para assinar o caminho cadastrado nessa linha. Não aceita bucket, caminho, identidade ou URL enviados pelo navegador. Rascunhos continuam dependentes da autorização administrativa existente.
+
+Implantar `supabase/functions/ask-kookie-media/index.ts` e `_shared/ask-kookie-media-handler.ts` no projeto existente, com `verify_jwt=true`. Dependência fixada em supabase-js 2.120.0. Reutiliza as variáveis padrão de Edge Functions: SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY. A chave privilegiada fica exclusivamente no servidor. O bucket permanece privado; RLS/grants não foram ampliados. As URLs duram uma hora, e as respostas de liberação usam `private, no-store`.
+
+Essa rota substitui a geração direta do link no celular após registros reais de HTTP 400 no Storage. A causa específica do corpo dessas respostas não foi recuperada; não confundir essa constatação com falta de internet ou envio de formulário. Erros de reprodução agora informam código `AK_MEDIA_*` junto ao player e oferecem nova tentativa. Cache da publicação: ap-english-v150, preservando o main remoto mais recente e suas atualizações de leitura.
+
+Testes do handler cobrem Auth inválido, RLS sem linha, mídia publicada, prévia autorizada, rejeição de caminhos/buckets arbitrários, falhas e ausência de chave na resposta. O teste de reprodução usa o MP4 real com transporte simulado e inclui falha/retry. Confirmação nas contas/aparelhos afetados ainda necessária; não houve emissão de link com login real das alunas nesta validação.
