@@ -1,5 +1,11 @@
 # Handoff
 
+## 1984 — narração e controles, 03/12/2026
+
+- Semana 1 usa as duas gravações fornecidas, convertidas de WAV para MP3 mono 64 kbps; originais mantidos na pasta de livros. Reprodução nativa oferece pausa, retomada, avanço e troca automática entre partes, com controles fixos na leitura. Áudio sob demanda requer conexão.
+- Verificação por transcrição local identificou sequência contínua entre partes. As gravações vão até a última frase da história e não incluem as quatro frases de End of Chapter; leitor informa que encerramento está no texto.
+- Outras semanas mantêm voz do aparelho com botões de pausar, continuar e parar. Saída da leitura interrompe áudio. Cache previsto ap-english-v147; testes de navegador com usuário fictício, sem escrita na produção.
+
 ## 1984 completo — 03/12/2026
 
 - Semanas 5 e 6 integradas à leitura contínua de férias, com desbloqueio sequencial, ilustrações e dicionário offline ampliado. Semana 6 inclui ordenação, reflexão final por escolha e mensagem de conclusão do livro; escrita continua opcional.

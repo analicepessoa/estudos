@@ -12,7 +12,7 @@ async function main(){
   if(req.url==='/fixture'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fixture);}
   let file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.statusCode=404;return res.end();}
-  res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.html':'text/html'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));
+  res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.html':'text/html'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
@@ -33,17 +33,33 @@ async function main(){
   assert.equal(await page.locator('.n84-question').count(),0);
   const book=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/week1_app_content.json')));
   assert.deepEqual(await page.locator('.n84-story').allTextContents(),book.week.story.paragraphs);
-  await page.getByRole('button',{name:/Ouvir capítulo/}).click();
-  assert.ok((await page.evaluate(()=>audioPlayed[0])).includes('It is a cold day in April.'));
-  await page.getByRole('button',{name:'Parar áudio',exact:true}).click();
-  assert.equal(await page.getByRole('button',{name:/Ouvir capítulo/}).count(),1,'audio control returns to its initial state after stopping');
+  const player=page.locator('#n84-recording');
+  assert.ok((await player.getAttribute('src')).includes('week1-part1.mp3'));
+  await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
+  assert.ok(await player.evaluate(el=>el.duration>180&&el.duration<186),'first recording has its full duration');
+  await page.locator('[data-n84-part="1"]').click();
+  await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await player.evaluate(el=>el.pause());assert.equal(await player.evaluate(el=>el.paused),true,'recorded audio can pause');
+  await player.evaluate(el=>el.play());await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await page.locator('[data-n84-stop]').click();
+  assert.equal(await player.evaluate(el=>el.paused&&el.currentTime===0),true,'stop pauses and returns to start');
+  await player.evaluate(el=>el.dispatchEvent(new Event('ended')));
+  assert.ok((await player.getAttribute('src')).includes('week1-part2.mp3'),'second part follows first');
+  await page.locator('[data-n84-stop]').click();
+  await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=500);
+  const positions=await page.evaluate(()=>({audio:document.querySelector('.n84-audio').getBoundingClientRect().top,bar:document.querySelector('.reading-topbar').getBoundingClientRect().bottom}));
+  assert.ok(positions.audio>=positions.bar-5&&positions.audio<positions.bar+30,'audio control stays below the top bar when scrolling');
   await page.locator('[data-n84-word="thoughtcrime"]').first().click();
   assert.ok((await page.locator('#n84-dictionary-meaning').innerText()).includes('crime de pensamento'));
   await page.screenshot({path:path.join(root,'outputs/1984-app-dictionary-mobile.png')});
   const scroll=await page.locator('#reading-overlay').evaluate(e=>e.scrollTop);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#reading-overlay').evaluate(e=>e.scrollTop),scroll);
+  await page.locator('[data-n84-part="2"]').click();
+  await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await page.evaluate(()=>window.previousRecording=document.querySelector('#n84-recording'));
   await page.getByRole('button',{name:'Fechar livro',exact:true}).click();
+  assert.equal(await page.evaluate(()=>previousRecording.paused),true,'closing the reader stops the recording');
   await openWeek(1);await page.waitForTimeout(100);
   assert.equal(await page.locator('#reading-overlay').evaluate(e=>Math.round(e.scrollTop)),Math.round(scroll),'reading position restored');
   await page.locator('[data-n84-story-done]').click();
@@ -106,6 +122,13 @@ async function main(){
   for(const n of [2,3,4,5,6]){
    await page.locator(`[data-n84-open="${n}"]`).last().click();await page.locator('.n84-story').first().waitFor();
    assert.equal(await page.locator('.n84-question').count(),0);
+   if(n===2){
+    await page.locator('[data-n84-audio]').click();
+    assert.ok((await page.evaluate(()=>audioPlayed.at(-1))).length>100);
+    await page.locator('[data-n84-pause]').click();assert.equal(await page.locator('[data-n84-pause]').innerText(),'Continuar');
+    await page.locator('[data-n84-pause]').click();assert.equal(await page.locator('[data-n84-pause]').innerText(),'Pausar');
+    await page.locator('[data-n84-stop]').click();assert.equal(await page.locator('[data-n84-audio]').isEnabled(),true);
+   }
    await page.locator('[data-n84-story-done]').click();await finishStages(n);
   }
   assert.equal(await page.evaluate(()=>currentUser.xp),1200);

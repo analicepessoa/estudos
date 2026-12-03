@@ -14,6 +14,15 @@ async function main(){
   await page.locator('#metamorphosis-library .reading-book-card').waitFor();
   assert.ok((await page.locator('.n84-vacation').innerText()).includes('21/01/2027'));
   assert.equal(await page.locator('[data-n84-open="4"]').isDisabled(),true);
+  await page.locator('#reading-library .n84-book [data-n84-open="1"]').click();
+  const audio=page.locator('#n84-recording');await audio.waitFor();
+  await page.locator('[data-n84-part="1"]').click();await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
+  await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=600);
+  const positions=await page.evaluate(()=>({audio:document.querySelector('.n84-audio').getBoundingClientRect().top,bar:document.querySelector('.reading-topbar').getBoundingClientRect().bottom}));
+  assert.ok(positions.audio>=positions.bar-5&&positions.audio<positions.bar+30,'audio player remains accessible while reading');
+  await page.locator('[data-n84-stop]').click();assert.equal(await audio.evaluate(el=>el.paused&&el.currentTime===0),true);
+  await page.evaluate(()=>closeReadingBook());
+  await page.locator('#metamorphosis-library .reading-book-card').waitFor();
   await page.evaluate(()=>openReadingBook(1));await page.locator('#reading-overlay:not(.hidden)').waitFor();
   await page.evaluate(()=>renderReadingPart(0));
   const word=page.locator('.reading-dictionary-word[data-reading-word="gregor"]').first();await word.click();
