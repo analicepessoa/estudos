@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const BASE='livros/1984/app/';
-  const WEEKS=[1,2,3];
-  const END=Date.parse('2026-12-02T00:00:00-03:00');
+  const WEEKS=[1,2,3,4];
+  const END=Date.parse('2027-01-22T00:00:00-03:00');
   const START=Date.parse('2026-10-21T00:00:00-03:00');
   const STAGES=['Quick Check','Words from the Chapter','Language Check',"Orwell’s Question",'Second Reflection','Optional Classroom Mission'];
   // Confirmed by the teacher's dashboard screenshots and explicit correction.
@@ -19,19 +19,19 @@
   let loaded=null,loading=null,session=null,renderId=0,wordTrigger=null;
   const page=()=>document.getElementById('reading-content');
   const overlay=()=>document.getElementById('reading-overlay');
-  const oldClose=closeReadingBook,oldBack=readingBack,oldHome=renderStudentHome;
+  const oldClose=closeReadingBook,oldBack=readingBack,oldHome=renderStudentHome,oldLibrary=renderReadingLibrary;
   let dictionaryDialog;
   window.Portal1984={studentLabel(markers){
     const values=Array.isArray(markers)?markers:[];
     if(!values.some(value=>String(value).startsWith('reading__1984_')))return '';
     const done=WEEKS.filter(n=>values.includes(marker(n))).length;
-    return done===3?'1984 · semanas 1–3 concluídas':`1984 · ${done} de 3 capítulos concluídos`;
+    return done===WEEKS.length?'1984 · semanas 1–4 concluídas':`1984 · ${done} de ${WEEKS.length} capítulos concluídos`;
   }};
 
   async function load(){
     if(loaded)return loaded;
     if(!loading)loading=Promise.all([...WEEKS.map(n=>fetch(BASE+`week${n}_app_content.json`).then(readJson)),fetch(BASE+'dictionary.json').then(readJson)])
-      .then(items=>{loaded={weeks:items.slice(0,3),dictionary:items[3]};return loaded;}).finally(()=>{loading=null;});
+      .then(items=>{loaded={weeks:items.slice(0,WEEKS.length),dictionary:items[WEEKS.length]};return loaded;}).finally(()=>{loading=null;});
     return loading;
   }
   function readJson(response){if(!response.ok)throw Error('Conteúdo indisponível');return response.json();}
@@ -56,16 +56,19 @@
     try{
       const {weeks}=await load();
       if(request!==renderId||identity()!==owner)return;
-      const done=WEEKS.filter(complete).length,next=WEEKS.find(n=>!complete(n))||3;
-      const action=available()?`<button class="btn" type="button" data-n84-open="${next}">${done===3?'Revisar leitura':'Abrir o livro'}</button>`:'<p>O período de leitura terminou. Seu progresso continua salvo.</p>';
-      container.innerHTML=`<article class="n84-book"><img src="${BASE}assets/cover_nineteen_eighty_four_a2.webp" alt="Capa de Nineteen Eighty-Four, 1984"><div><small>Leitura atual · CEFR A2 · George Orwell</small><h3>NINETEEN EIGHTY-FOUR <span>1984</span></h3><p>Em uma cidade onde todos são vigiados, Winston começa a fazer perguntas perigosas. Você teria coragem de pensar diferente?</p><p>Jornada de 6 semanas · até 01/12/2026<br>Semanas 1–3 disponíveis · ${done} de 3 concluídas</p>${action}</div></article><div class="reading-weeks">${weeks.map(({week:w})=>`<button class="reading-week-row" type="button" data-n84-open="${w.number}" ${!unlocked(w.number)||!available()?'disabled':''}><div class="reading-week-number">0${w.number}</div><div class="reading-week-copy"><strong>${safe(w.title)}</strong><span>${complete(w.number)?'Capítulo concluído':unlocked(w.number)?'Disponível para leitura':`Conclua a Semana ${w.number-1} para desbloquear`} · ${safe(w.main_language_focus)}</span></div><span aria-hidden="true">${complete(w.number)?'✓':unlocked(w.number)?'›':'🔒'}</span></button>`).join('')}<div class="n84-coming">Semanas 4–6: em breve. Suas conclusões desbloqueiam a continuação.</div></div>${honoursHtml()}`;
+      const done=WEEKS.filter(complete).length,next=WEEKS.find(n=>!complete(n))||WEEKS.length;
+      const action=available()?`<button class="btn" type="button" data-n84-open="${next}">${done===WEEKS.length?'Revisar leitura':'Abrir o livro'}</button>`:'<p>O período de leitura terminou. Seu progresso continua salvo.</p>';
+      container.innerHTML=`<article class="n84-book"><img src="${BASE}assets/cover_nineteen_eighty_four_a2.webp" alt="Capa de Nineteen Eighty-Four, 1984"><div><small>Leitura atual · CEFR A2 · George Orwell</small><h3>NINETEEN EIGHTY-FOUR <span>1984</span></h3><p>Em uma cidade onde todos são vigiados, Winston começa a fazer perguntas perigosas. Você teria coragem de pensar diferente?</p><p>Jornada de 6 semanas · até 21/01/2027<br>Semanas 1–4 disponíveis · ${done} de 4 concluídas</p>${action}</div></article><div class="reading-weeks">${weeks.map(({week:w})=>`<button class="reading-week-row" type="button" data-n84-open="${w.number}" ${!unlocked(w.number)||!available()?'disabled':''}><div class="reading-week-number">0${w.number}</div><div class="reading-week-copy"><strong>${safe(w.title)}</strong><span>${complete(w.number)?'Capítulo concluído':unlocked(w.number)?'Disponível para leitura':`Conclua a Semana ${w.number-1} para desbloquear`} · ${safe(w.main_language_focus)}</span></div><span aria-hidden="true">${complete(w.number)?'✓':unlocked(w.number)?'›':'🔒'}</span></button>`).join('')}<div class="n84-coming">Semanas 5–6: em breve. Suas conclusões desbloqueiam a continuação.</div></div>${honoursHtml()}`;
+      container.insertAdjacentHTML('afterbegin','<aside class="n84-vacation"><h3>📚 Leia nas férias!</h3><p>Escolha uma história e leia no seu ritmo. Os dois livros ficam disponíveis até 21/01/2027.</p></aside>');
+      container.insertAdjacentHTML('beforeend','<section id="metamorphosis-library"><h2>A Metamorfose</h2></section>');
+      await oldLibrary(document.getElementById('metamorphosis-library'));
     }catch(error){if(request===renderId&&identity()===owner)container.innerHTML='<p>Não foi possível carregar a leitura. Confira sua conexão.</p><button class="btn" data-n84-retry type="button">Tentar novamente</button>';}
   };
   function updateHome(){
     if(!eligible())return;
     const next=WEEKS.find(n=>!complete(n));
     const title=document.getElementById('home-reading-title'),detail=document.getElementById('home-reading-detail');
-    if(title)title.textContent=next?`1984 · Semana ${next} disponível`:'1984 · semanas 1–3 concluídas';
+    if(title)title.textContent=next?`1984 · Semana ${next} disponível`:'1984 · semanas 1–4 concluídas';
     if(detail)detail.textContent=next?'Leia no seu ritmo. Toque nas palavras para ver o significado.':'Sua leitura continua nas próximas semanas. Progresso preservado.';
     if(!available()){
       if(title)title.textContent='1984 · período encerrado';
@@ -173,7 +176,7 @@
   function read(){
     if(!valid())return close();
     const w=session.data.week;
-    const insertAt={1:115,2:174,3:160}[session.week];
+    const insertAt={1:115,2:174,3:160,4:162}[session.week];
     view(`<article class="n84-reader"><small>Week ${w.number} of 6 · Chapter ${w.chapter_number}</small><h1>${safe(w.title)}</h1><div class="n84-audio"><button type="button" data-n84-audio><i class="fa-solid fa-volume-high"></i> Ouvir capítulo</button><span id="n84-audio-status" aria-live="polite">Áudio em inglês, com a voz disponível no seu aparelho.</span></div><p class="n84-hint">Toque em qualquer palavra em inglês para ver uma explicação em português, sem sair da leitura.</p><p>${words(w.chapter_opening.intro)}</p><img class="n84-illustration" src="${BASE+w.chapter_opening.asset}" alt="${safe(w.chapter_opening.alt_text)}"><hr>${w.story.paragraphs.map((p,i)=>`${i===insertAt?`<img class="n84-illustration ${w.number===3?'n84-warm':''}" src="${BASE+w.story.secondary_illustration.asset}" alt="${safe(w.story.secondary_illustration.alt_text)}">`:''}<p class="n84-story">${words(p)}</p>`).join('')}<section class="n84-end"><small>End of Chapter</small>${w.end_of_chapter.map(p=>`<p>${words(p)}</p>`).join('')}<button type="button" class="n84-primary" data-n84-story-done>Concluir leitura e ir para as atividades</button></section></article>`,'story');
     const owner=session.owner;
     requestAnimationFrame(()=>{if(valid()&&session.owner===owner&&session.mode==='story')overlay().scrollTo({top:Number(session.answers._scroll)||0});});
@@ -249,7 +252,7 @@
       persist('complete',xp);
     }
     const w=session.data.week,next=session.week+1;
-    view(`<section class="n84-reader n84-end"><small>Week ${w.number} completed</small><h1>Capítulo concluído</h1><p>${preview()?'Prévia da professora: nenhum progresso de aluno foi alterado.':'Sua conclusão foi registrada neste aparelho. O portal sincroniza o progresso com a nuvem.'}</p><h2>${safe(w.next_week.chapter)}</h2><p>${safe(w.next_week.teaser)}</p>${next<=3?`<button type="button" class="n84-primary" data-n84-open="${next}">Continuar para a Semana ${next}</button>`:'<p>Semana 4 em breve. Sua conclusão já deixa a continuação preparada.</p>'}<div class="n84-navigation"><button type="button" data-n84-close>Voltar à biblioteca</button></div></section>`,'done');
+    view(`<section class="n84-reader n84-end"><small>Week ${w.number} completed</small><h1>Capítulo concluído</h1><p>${preview()?'Prévia da professora: nenhum progresso de aluno foi alterado.':'Sua conclusão foi registrada neste aparelho. O portal sincroniza o progresso com a nuvem.'}</p><h2>${safe(w.next_week.chapter)}</h2><p>${safe(w.next_week.teaser)}</p>${next<=4?`<button type="button" class="n84-primary" data-n84-open="${next}">Continuar para a Semana ${next}</button>`:'<p>Semana 5 em breve. Sua conclusão já deixa a continuação preparada.</p>'}<div class="n84-navigation"><button type="button" data-n84-close>Voltar à biblioteca</button></div></section>`,'done');
     updateHome();
   }
   function dictionary(word){

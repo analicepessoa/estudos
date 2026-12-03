@@ -1,5 +1,13 @@
 # Handoff
 
+## Leituras de férias — 03/12/2026
+
+- Trabalhando em worktree isolada baseada no portal público 1cc8c3c. Os pacotes originais permanecem na pasta de livros do checkout principal.
+- Semana 4 de 1984 e ilustrações copiadas; adicionadas alternativas can/can't ausentes em quatro questões. A imagem da revelação foi posicionada no trecho 162.
+- Prazo de ambos livros alterado para 21/01/2027 inclusive e primeira integração das duas bibliotecas iniciada.
+- Biblioteca exibe ambos livros e convite para férias; dicionário clicável em A Metamorfose usa o dicionário offline expandido que cobre as seis semanas e a semana 4 de 1984.
+- Cache v145 e URLs versionadas; semanas 5–6 de 1984 aguardam envio dos pacotes. Testes de conteúdo e fluxo de quatro semanas aprovados; navegador com portal completo validou biblioteca conjunta, dicionário, layout móvel e término após 21/01/2027, sem usar contas reais.
+
 ## 2026-10-21 — Sincronização de progresso
 
 - O fluxo agora limita cada tentativa completa de envio, interrompe requisições pendentes e mantém a cópia local em caso de resultado desconhecido.

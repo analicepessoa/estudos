@@ -1,0 +1,30 @@
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+async function main(){
+ const server=http.createServer((req,res)=>{let pathname=decodeURIComponent(req.url.split('?')[0]);if(pathname==='/')pathname='/index.html';const file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.statusCode=404;return res.end();}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.webp':'image/webp','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ try{
+  const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});const page=await context.newPage();page.setDefaultTimeout(10000);
+  const base=`http://127.0.0.1:${server.address().port}`;
+  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await page.addInitScript(()=>{Date.now=()=>Date.parse('2027-01-21T23:00:00-03:00')});
+  await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.evaluate(async()=>{currentUser={id:'fixture',role:'student',name:'Aluno fictício',turma:'other',unlockedFases:[],xp:0};for(let el=document.getElementById('stab-leitura');el;el=el.parentElement){el.classList.remove('hidden');if(getComputedStyle(el).display==='none')el.style.display='block';}await renderReadingLibrary()});
+  await page.locator('#metamorphosis-library .reading-book-card').waitFor();
+  assert.ok((await page.locator('.n84-vacation').innerText()).includes('21/01/2027'));
+  assert.equal(await page.locator('[data-n84-open="4"]').isDisabled(),true);
+  await page.evaluate(()=>openReadingBook(1));await page.locator('#reading-overlay:not(.hidden)').waitFor();
+  await page.evaluate(()=>renderReadingPart(0));
+  const word=page.locator('.reading-dictionary-word[data-reading-word="gregor"]').first();await word.click();
+  await page.locator('#reading-dictionary-dialog[open]').waitFor();
+  await page.waitForFunction(()=>document.querySelector('#reading-dictionary-definition')?.textContent.includes('protagonista'));
+  await page.keyboard.press('Escape');assert.equal(await word.evaluate(el=>document.activeElement===el),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.equal(await page.evaluate(()=>readingAccessState(Date.parse('2027-01-22T00:00:00-03:00')).expired),true);
+  await page.evaluate(async()=>{closeReadingBook();Date.now=()=>Date.parse('2027-01-22T00:00:00-03:00');await renderReadingLibrary()});
+  assert.equal(await page.locator('#reading-library [data-n84-open="1"]').isDisabled(),true,'1984 expires after 21 January');
+  console.log('PASS: both books, holiday deadline, locked fourth week and Metamorphosis dictionary on mobile.');
+ }finally{await browser.close();await new Promise(r=>server.close(r));}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

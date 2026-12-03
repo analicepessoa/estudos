@@ -1,7 +1,7 @@
 // Service Worker — Analice Pessoa · English
 // Troque a versão (v1, v2...) sempre que publicar uma atualização do app,
 // para forçar os celulares a baixarem a versão nova.
-const CACHE = 'ap-english-v144';
+const CACHE = 'ap-english-v145';
 const PILOT_AUDIO_CACHE = 'ap-is08-static-audio-v1';
 
 self.addEventListener('message', (event) => {
@@ -30,12 +30,15 @@ const APP_SHELL = [
   './assets/ask-kookie/kookie-hero.webp',
   './assets/azure-static-audio.js?v=135',
   './assets/azure-audio-pilot.js?v=134',
-  './assets/reading/reader-1984.js?v=133',
-  './assets/reading/reader-1984.css?v=133',
+  './assets/reading/reader-1984.js?v=145',
+  './assets/reading/reader-1984.css?v=145',
   './livros/1984/app/dictionary.json',
   './livros/1984/app/week1_app_content.json',
   './livros/1984/app/week2_app_content.json',
   './livros/1984/app/week3_app_content.json',
+  './livros/1984/app/week4_app_content.json',
+  './livros/1984/app/assets/week4_opening_obrien_apartment.png',
+  './livros/1984/app/assets/week4_story_hidden_telescreen_arrest.png',
   './livros/1984/app/assets/cover_nineteen_eighty_four_a2.webp',
   './livros/1984/app/assets/week1_opening_victory_mansions.webp',
   './livros/1984/app/assets/week1_story_winston_diary.webp',

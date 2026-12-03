@@ -980,6 +980,7 @@ select.input { appearance: none; cursor: pointer; }
 .reading-text { padding:24px 22px; border:1px solid rgba(87,52,36,.13); border-radius:23px; background:#FFFCF7; box-shadow:0 7px 22px rgba(45,28,20,.07); }
 .reading-text p { margin:0 0 15px; color:#382922; font:600 var(--reading-font-size,18px)/1.82 'Nunito',sans-serif; }
 .reading-text p:last-child { margin-bottom:0; }
+.reading-dictionary-word{display:inline;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.reading-dictionary-word:hover,.reading-dictionary-word:focus-visible{text-decoration:underline;text-decoration-color:#a75543;outline:1px solid #a75543}.reading-dictionary-dialog{margin:auto;max-width:440px;width:calc(100% - 32px);border:1px solid #d2bcb2;border-radius:16px;padding:24px;color:#382922;background:#fffaf3}.reading-dictionary-dialog::backdrop{background:#0008}
 .reading-checkpoint { margin-top:16px; padding:20px; border:1px solid rgba(124,45,18,.18); border-radius:21px; background:#F7EDE3; }
 .reading-checkpoint h3 { color:#7C2D12; font-size:16px; }
 .reading-checkpoint p { margin-top:6px; color:#5F4B40; font-size:14px; line-height:1.5; }
@@ -2457,7 +2458,7 @@ select.input { appearance: none; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="./assets/conversation-practice.css">
 <link rel="stylesheet" href="./assets/ask-kookie/ask-kookie.css?v=20261203.1">
-<link rel="stylesheet" href="./assets/reading/reader-1984.css?v=133">
+<link rel="stylesheet" href="./assets/reading/reader-1984.css?v=145">
 </head>
 <body>
 
@@ -7349,7 +7350,7 @@ const READING_PART_XP=20;
 const READING_FINAL_CHECK_XP=50;
 const READING_CHAPTER_XP=200;
 const READING_ACCESS_START=new Date('2026-09-09T00:00:00-03:00').getTime();
-const READING_ACCESS_END=new Date('2026-10-21T23:59:59-03:00').getTime();
+const READING_ACCESS_END=new Date('2027-01-21T23:59:59-03:00').getTime();
 let readingDeadlineTimer=null;
 
 function readingAccessState(now=Date.now()){
@@ -7522,8 +7523,8 @@ function readingNextBookNoticeHtml(state=readingAccessState()){
   </aside>`;
 }
 
-async function renderReadingLibrary(){
-  const container=document.getElementById('reading-library');
+async function renderReadingLibrary(target=null){
+  const container=target||document.getElementById('reading-library');
   if(!container)return;
   const access=readingAccessState();
   if(access.expired&&!isTeacherPreview()){
@@ -7540,7 +7541,7 @@ async function renderReadingLibrary(){
     const percent=Math.round(allProgress.reduce((sum,item)=>sum+item.done,0)/allProgress.reduce((sum,item)=>sum+item.total,0)*100);
     const nextPart=READING_WEEK_CONFIGS[nextWeek].parts.findIndex((_,index)=>!hasReadingMarker(readingPartMarker(index,nextWeek)));
     const nextStatus=readingWeekStatus(nextWeek);
-    container.innerHTML=`${readingNextBookNoticeHtml(access)}${readingDeadlineCardHtml(access)}
+    container.innerHTML=`${readingDeadlineCardHtml(access)}
       <article class="reading-book-card">
         <img class="reading-book-cover" src="${readingAsset(week1.book.cover_asset)}" alt="Capa de ${htmlSafe(week1.book.title)}">
         <div class="reading-book-copy">
@@ -7617,9 +7618,30 @@ function renderReadingOverview(){
   readingScrollTop();
 }
 
+let readingDictionary=null,readingDictionaryTrigger=null;
+function readingWordHtml(sentence){
+  return String(sentence).split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/g).map((part,index)=>index%2?`<button type="button" class="reading-dictionary-word" data-reading-word="${htmlSafe(part.toLowerCase().replace(/’/g,"'"))}" aria-label="Significado de ${htmlSafe(part)}">${htmlSafe(part)}</button>`:htmlSafe(part)).join('');
+}
+async function showReadingWord(button){
+  readingDictionaryTrigger=button;
+  let dialog=document.getElementById('reading-dictionary-dialog');
+  if(!dialog){
+    dialog=document.createElement('dialog');dialog.id='reading-dictionary-dialog';dialog.className='reading-dictionary-dialog';dialog.setAttribute('aria-labelledby','reading-dictionary-title');
+    dialog.innerHTML='<button type="button" onclick="document.getElementById(\'reading-dictionary-dialog\').close()">Fechar</button><h2 id="reading-dictionary-title"></h2><p id="reading-dictionary-definition" aria-live="polite"></p><small>Inglês → português</small>';
+    dialog.addEventListener('close',()=>readingDictionaryTrigger?.isConnected&&readingDictionaryTrigger.focus({preventScroll:true}));document.body.append(dialog);
+  }
+  document.getElementById('reading-dictionary-title').textContent=button.textContent;
+  document.getElementById('reading-dictionary-definition').textContent='Buscando significado…';
+  dialog.showModal();
+  try{
+    if(!readingDictionary){const response=await fetch('livros/1984/app/dictionary.json');if(!response.ok)throw Error('Dicionário indisponível');readingDictionary=await response.json();}
+    if(readingDictionaryTrigger===button&&dialog.open)document.getElementById('reading-dictionary-definition').textContent=readingDictionary[button.dataset.readingWord]||'Significado ainda não disponível.';
+  }catch(error){if(dialog.open)document.getElementById('reading-dictionary-definition').textContent='Não foi possível carregar o dicionário agora.';}
+}
+document.addEventListener('click',event=>{const button=event.target.closest?.('.reading-dictionary-word');if(button)showReadingWord(button);});
 function readingStoryHtml(sentences){
   const paragraphs=[];
-  for(let index=0;index<sentences.length;index+=3)paragraphs.push(`<p>${sentences.slice(index,index+3).map(htmlSafe).join(' ')}</p>`);
+  for(let index=0;index<sentences.length;index+=3)paragraphs.push(`<p>${sentences.slice(index,index+3).map(readingWordHtml).join(' ')}</p>`);
   return paragraphs.join('');
 }
 
@@ -7647,7 +7669,7 @@ function renderReadingPart(index){
       </div>
       <div class="reading-font-controls" aria-label="Tamanho da letra"><span id="reading-font-value">${readingFontSize}px</span><button id="reading-font-smaller" type="button" onclick="adjustReadingFont(-2)" aria-label="Diminuir letra">A−</button><button type="button" onclick="resetReadingFont()" aria-label="Restaurar tamanho padrão">A</button><button id="reading-font-larger" type="button" onclick="adjustReadingFont(2)" aria-label="Aumentar letra">A+</button></div>
     </div>
-    <article class="reading-text">${readingStoryHtml(sentences)}</article>
+    <p>Toque em uma palavra para ver seu significado.</p><article class="reading-text">${readingStoryHtml(sentences)}</article>
     <section class="reading-checkpoint"><h3><i class="fa-solid fa-bookmark"></i> Reading checkpoint</h3><p>${htmlSafe(part.question)}</p><div class="reading-gate-note" id="reading-gate-note">${alreadyDone?'<i class="fa-solid fa-circle-check"></i> Esta parte já foi concluída.':'<i class="fa-solid fa-hourglass-half"></i> Leia ou acompanhe o trecho antes de responder.'}</div><div class="reading-answer-grid">${part.options.map((option,optionIndex)=>`<button class="reading-answer" type="button" ${alreadyDone?'disabled':'disabled'} onclick="checkReadingCheckpoint(${index},${optionIndex},this)">${htmlSafe(option)}</button>`).join('')}</div><div id="reading-feedback"></div><div id="reading-next" class="reading-next ${alreadyDone?'':'hidden'}"><button class="btn btn-primary w-full" type="button" onclick="readingAdvance()">${index===READING_PARTS.length-1?'Ir para a revisão final':'Continuar para a próxima parte'} <i class="fa-solid fa-arrow-right"></i></button></div></section>`;
   readingScrollTop();
   applyReadingFontSize();
@@ -13228,7 +13250,7 @@ function esc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").r
 <script src="./assets/body-parts/core.js?v=p3-stars-1"></script>
 <script src="./assets/body-parts/game.js?v=p3-stars-1"></script>
 <script src="./assets/conversation-practice.js?v=20261203.3"></script>
-<script src="./assets/reading/reader-1984.js?v=133"></script>
+<script src="./assets/reading/reader-1984.js?v=145"></script>
 <script src="./assets/ask-kookie/ask-kookie.js?v=20261203.1"></script>
 </body>
 </html>

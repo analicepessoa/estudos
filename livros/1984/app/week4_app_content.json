@@ -1,0 +1,514 @@
+{
+  "book": {
+    "display_title": "NINETEEN EIGHTY-FOUR",
+    "associated_title": "1984",
+    "subtitle": "A CEFR A2 Educational Adaptation of George Orwell",
+    "author": "George Orwell",
+    "cefr": "A2",
+    "cover_asset": "assets/cover_nineteen_eighty_four_a2.png",
+    "editorial_rule": "Simplify the English, not Orwell."
+  },
+  "week": {
+    "number": 4,
+    "of": 6,
+    "chapter_number": 4,
+    "title": "We Are the Dead",
+    "main_language_focus": "Can / Can't + Must / Have to",
+    "main_theme": "Trust, resistance and power",
+    "chapter_opening": {
+      "intro": "Winston has a secret relationship with Julia. He has a private room. He has a place where, for a few hours, the Party seems far away. But Winston wants more. He wants to understand the Party. He wants to know if organized resistance is possible. And he believes one man may have the answer: O'Brien.",
+      "asset": "assets/week4_opening_obrien_apartment.png",
+      "alt_text": "Winston and Julia stand in O'Brien's elegant Inner Party apartment while O'Brien turns off the telescreen."
+    },
+    "story": {
+      "paragraphs": [
+        "For a long time, Winston has believed that O'Brien may be different.",
+        "O'Brien is an important member of the Inner Party.",
+        "He has power.",
+        "He has privileges.",
+        "But Winston remembers the look they shared during the Two Minutes Hate.",
+        "A short look.",
+        "Nothing more.",
+        "Still, Winston feels that O'Brien understands him.",
+        "One day, O'Brien approaches Winston at the Ministry of Truth.",
+        "He speaks about Newspeak.",
+        "He says Winston writes Newspeak well.",
+        "Then he mentions Syme.",
+        "Winston immediately notices something.",
+        "Syme has disappeared.",
+        "His name is gone.",
+        "People do not talk about him.",
+        "It is as if he never existed.",
+        "But O'Brien says his name.",
+        "That is unusual.",
+        "Dangerous.",
+        "Then O'Brien gives Winston his address.",
+        "He says Winston can visit and borrow a new edition of the Newspeak Dictionary.",
+        "Winston understands that something more may be happening.",
+        "Maybe this is the invitation he has been waiting for.",
+        "Later, Winston tells Julia.",
+        "Together, they decide to visit O'Brien.",
+        "It is an enormous risk.",
+        "If Winston is wrong, they may be arrested immediately.",
+        "But they go.",
+        "O'Brien's apartment is very different from Victory Mansions.",
+        "It is clean.",
+        "Quiet.",
+        "Comfortable.",
+        "The air smells good.",
+        "There is wine.",
+        "Real wine.",
+        "For Winston, these small details show the difference between ordinary Party members and the Inner Party.",
+        "O'Brien welcomes them.",
+        "Another man is in the room.",
+        "His name is Martin.",
+        "He works for O'Brien.",
+        "Then O'Brien does something Winston almost cannot believe.",
+        "He walks to the telescreen.",
+        "And turns it off.",
+        "Winston stares.",
+        "Inner Party members can do this.",
+        "For a short time, the room is private.",
+        "Or at least it seems private.",
+        "O'Brien looks at Winston and Julia.",
+        "You are against the Party, he says.",
+        "Winston does not deny it.",
+        "O'Brien begins asking questions.",
+        "Are they ready to work against the Party?",
+        "Yes.",
+        "Are they ready to lie?",
+        "Yes.",
+        "To steal?",
+        "Yes.",
+        "To break laws?",
+        "Yes.",
+        "To do terrible things if the Brotherhood asks them?",
+        "Winston answers yes again and again.",
+        "Julia listens beside him.",
+        "But then O'Brien asks another question.",
+        "Are they ready to separate and never see each other again?",
+        "Julia immediately says no.",
+        "Winston also refuses.",
+        "Their relationship has limits.",
+        "They want to resist the Party.",
+        "But they do not want to lose each other.",
+        "O'Brien tells them that the Brotherhood exists.",
+        "He says it is an organization working against the Party.",
+        "He speaks about Emmanuel Goldstein.",
+        "He says Winston will receive a book.",
+        "The book will explain the real structure of the world.",
+        "How the Party controls people.",
+        "Why the wars continue.",
+        "Why society never changes.",
+        "Winston listens carefully.",
+        "For years, he has wanted answers.",
+        "Now he believes he will finally get them.",
+        "Before Winston and Julia leave, O'Brien gives instructions.",
+        "They cannot meet him often.",
+        "They must continue acting like normal Party members.",
+        "They must not attract attention.",
+        "The Brotherhood cannot protect them if they are arrested.",
+        "They must understand one thing:",
+        "The Party is powerful.",
+        "Resistance is dangerous.",
+        "And victory may not happen during their lives.",
+        "Winston accepts this.",
+        "He already thinks of himself as a dead man.",
+        "Some time later, Winston receives Goldstein's book.",
+        "He takes it to the room above Mr. Charrington's shop.",
+        "Julia is there.",
+        "Winston begins reading.",
+        "The book talks about society.",
+        "It says human societies often contain three groups:",
+        "the High, the Middle and the Low.",
+        "The High want to remain in power.",
+        "The Middle want to replace the High.",
+        "The Low want a better life.",
+        "Again and again, the structure changes.",
+        "But inequality returns.",
+        "The book explains that the Party has created a new kind of system.",
+        "The Party does not want power for money.",
+        "It does not want power to make people happy.",
+        "It wants power for one reason:",
+        "power itself.",
+        "The book also talks about war.",
+        "Oceania is always at war.",
+        "Sometimes with Eurasia.",
+        "Sometimes with Eastasia.",
+        "The enemy changes.",
+        "But the war continues.",
+        "Why?",
+        "The book explains that permanent war helps control society.",
+        "War uses resources.",
+        "War creates fear.",
+        "War gives the Party an enemy.",
+        "People accept sacrifice because they believe the enemy is dangerous.",
+        "The Party can say: We must stay united. We must obey. We must fight.",
+        "Winston reads about the Party's slogans.",
+        "WAR IS PEACE.",
+        "The slogan begins to make sense inside the Party's logic.",
+        "Constant war helps keep society stable.",
+        "Julia listens for some time.",
+        "But she becomes tired.",
+        "She is not as interested in political theory as Winston.",
+        "Soon, she falls asleep beside him.",
+        "Winston continues reading.",
+        "He feels excited.",
+        "For the first time, he thinks someone has explained the world clearly.",
+        "He understands how the Party controls society.",
+        "But another question remains:",
+        "Why?",
+        "Why does the Party want this kind of control?",
+        "Winston stops reading.",
+        "The room is quiet.",
+        "Julia wakes later.",
+        "They lie together.",
+        "Outside the window, they hear a woman singing while she works.",
+        "For a moment, the room feels peaceful.",
+        "Ordinary.",
+        "Human.",
+        "Winston looks at Julia.",
+        "He thinks about their small private world.",
+        "The paperweight.",
+        "The old furniture.",
+        "The room without a telescreen.",
+        "He feels that this place belongs to another time.",
+        "Winston says quietly: We are the dead.",
+        "Julia answers: We are the dead.",
+        "Then another voice speaks.",
+        "A cold voice.",
+        "A voice inside the room.",
+        "You are the dead.",
+        "Winston freezes.",
+        "Julia sits up.",
+        "They look around.",
+        "The voice speaks again.",
+        "Then something changes behind the old picture on the wall.",
+        "There is a telescreen.",
+        "It has been there the entire time.",
+        "Watching.",
+        "Listening.",
+        "Winston feels the room change immediately.",
+        "It is not private.",
+        "It never was.",
+        "The paperweight suddenly looks small and fragile.",
+        "Then there is noise downstairs.",
+        "Heavy steps.",
+        "Voices.",
+        "The door opens.",
+        "Men enter the room.",
+        "Thought Police.",
+        "They surround Winston and Julia.",
+        "One man hits Julia.",
+        "She falls.",
+        "Winston cannot help her.",
+        "He is too afraid.",
+        "Everything happens quickly.",
+        "Then Mr. Charrington appears.",
+        "But he does not look like the quiet old shopkeeper Winston knows.",
+        "His appearance is different.",
+        "His voice is different.",
+        "The old man was an act.",
+        "Mr. Charrington works for the Thought Police.",
+        "The shop was part of the trap.",
+        "The room was part of the trap.",
+        "The privacy was part of the trap.",
+        "The glass paperweight falls.",
+        "It breaks.",
+        "The coral inside lies among the broken pieces.",
+        "Winston looks at it.",
+        "Their small private world is destroyed.",
+        "He thinks of O'Brien.",
+        "He thinks of the Brotherhood.",
+        "He thinks of the book.",
+        "He thinks of everything he believed.",
+        "But there is no time to understand.",
+        "The Thought Police take Winston away.",
+        "They take Julia too.",
+        "And the room above the shop becomes empty."
+      ],
+      "secondary_illustration": {
+        "asset": "assets/week4_story_hidden_telescreen_arrest.png",
+        "alt_text": "Thought Police enter the room above Mr. Charrington's shop as the hidden telescreen is revealed and the glass paperweight lies broken on the floor."
+      }
+    },
+    "end_of_chapter": [
+      "Winston believed he found three things: love, truth and resistance.",
+      "Julia gave him love.",
+      "Goldstein's book seemed to give him truth.",
+      "O'Brien seemed to give him resistance.",
+      "But now Winston knows only one thing for certain: The Party was watching."
+    ],
+    "quick_check": [
+      {
+        "type": "multiple_choice",
+        "question": "Why does Winston visit O'Brien?",
+        "options": [
+          "To ask for a new job",
+          "Because he believes O'Brien may be part of the resistance",
+          "To report Julia",
+          "To buy a book"
+        ],
+        "answer": "Because he believes O'Brien may be part of the resistance"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What surprising thing does O'Brien do?",
+        "options": [
+          "He destroys a telescreen.",
+          "He turns the telescreen off.",
+          "He leaves the Party.",
+          "He gives Winston money."
+        ],
+        "answer": "He turns the telescreen off."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does O'Brien say exists?",
+        "options": [
+          "The Brotherhood",
+          "A new Ministry",
+          "A secret country",
+          "A second Big Brother"
+        ],
+        "answer": "The Brotherhood"
+      },
+      {
+        "type": "true_false",
+        "question": "Winston and Julia agree to separate forever if the Brotherhood asks them.",
+        "answer": false
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What does Goldstein's book explain?",
+        "options": [
+          "How to escape Oceania",
+          "How the Party and society work",
+          "How to make Newspeak",
+          "Where Big Brother lives"
+        ],
+        "answer": "How the Party and society work"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "According to the book, why is permanent war useful to the Party?",
+        "options": [
+          "It gives everyone more food.",
+          "It creates fear and helps control society.",
+          "It makes people travel more.",
+          "It makes the Party less powerful."
+        ],
+        "answer": "It creates fear and helps control society."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What happens after Winston says “We are the dead”?",
+        "options": [
+          "O'Brien enters the room.",
+          "Julia leaves.",
+          "A hidden telescreen answers them.",
+          "Mr. Charrington brings food."
+        ],
+        "answer": "A hidden telescreen answers them."
+      },
+      {
+        "type": "multiple_choice",
+        "question": "Who is Mr. Charrington really connected to?",
+        "options": [
+          "The Brotherhood",
+          "The Thought Police",
+          "The proles",
+          "The Ministry of Plenty"
+        ],
+        "answer": "The Thought Police"
+      },
+      {
+        "type": "multiple_choice",
+        "question": "What happens to the paperweight?",
+        "options": [
+          "Winston gives it to Julia.",
+          "It disappears.",
+          "It breaks.",
+          "O'Brien takes it."
+        ],
+        "answer": "It breaks."
+      }
+    ],
+    "vocabulary": [
+      {
+        "word": "resistance",
+        "pt": "resistência"
+      },
+      {
+        "word": "Brotherhood",
+        "pt": "Irmandade"
+      },
+      {
+        "word": "power",
+        "pt": "poder"
+      },
+      {
+        "word": "control",
+        "pt": "controle / controlar"
+      },
+      {
+        "word": "war",
+        "pt": "guerra"
+      },
+      {
+        "word": "enemy",
+        "pt": "inimigo"
+      },
+      {
+        "word": "obey",
+        "pt": "obedecer"
+      },
+      {
+        "word": "private",
+        "pt": "privado"
+      },
+      {
+        "word": "trap",
+        "pt": "armadilha"
+      },
+      {
+        "word": "arrest",
+        "pt": "prender / prisão"
+      },
+      {
+        "word": "break",
+        "pt": "quebrar"
+      },
+      {
+        "word": "betray",
+        "pt": "trair"
+      }
+    ],
+    "language_check": {
+      "can_cant": {
+        "questions": [
+          {
+            "question": "O'Brien ______ turn off his telescreen.",
+            "options": ["can", "can't"],
+            "answer": "can"
+          },
+          {
+            "question": "Winston ______ openly criticize Big Brother.",
+            "options": ["can", "can't"],
+            "answer": "can't"
+          },
+          {
+            "question": "Winston and Julia ______ meet secretly.",
+            "options": ["can", "can't"],
+            "answer": "can"
+          },
+          {
+            "question": "The Brotherhood ______ guarantee their safety.",
+            "options": ["can", "can't"],
+            "answer": "can't"
+          }
+        ]
+      },
+      "must_have_to": {
+        "questions": [
+          {
+            "question": "Party members ______ follow Party rules.",
+            "options": [
+              "must",
+              "can"
+            ],
+            "answer": "must"
+          },
+          {
+            "question": "Winston and Julia ______ be careful.",
+            "options": [
+              "have to",
+              "don't have to"
+            ],
+            "answer": "have to"
+          },
+          {
+            "question": "They ______ openly say they hate the Party.",
+            "options": [
+              "must",
+              "must not"
+            ],
+            "answer": "must not"
+          }
+        ]
+      }
+    },
+    "orwells_question": {
+      "question": "What was Winston's biggest mistake?",
+      "options": [
+        "Trusting O'Brien.",
+        "Trusting Mr. Charrington.",
+        "Believing that a private place could exist.",
+        "The Party was already watching him, so perhaps none of these choices could save him."
+      ],
+      "preferred_answer": "The Party was already watching him, so perhaps none of these choices could save him.",
+      "feedback": "There may not be one simple answer. Winston makes dangerous choices, but the Party also creates situations that make resistance almost impossible."
+    },
+    "second_reflection": {
+      "question": "What does the broken paperweight represent?",
+      "options": [
+        "Winston needs to buy another one.",
+        "The destruction of Winston and Julia's private world.",
+        "The end of Newspeak.",
+        "Mr. Charrington's shop is closing."
+      ],
+      "preferred_answer": "The destruction of Winston and Julia's private world.",
+      "feedback": "The coral was protected inside the glass. Winston imagined that his relationship with Julia was protected too. When the glass breaks, that illusion breaks with it."
+    },
+    "optional_classroom_mission": {
+      "speaking": {
+        "question": "Do you think Winston was brave, careless, or both?",
+        "sentence_starters": [
+          "I think Winston was...",
+          "He knew...",
+          "But he still..."
+        ]
+      },
+      "writing": {
+        "prompt": "Was O'Brien already the most dangerous person in Winston's life before Winston understood it? Explain your opinion.",
+        "word_target": "60–80 words",
+        "blocking": false
+      }
+    },
+    "learning_outcomes": [
+      "Understand why Winston trusts O'Brien.",
+      "Understand what the Brotherhood represents.",
+      "Understand why Winston wants Goldstein's book.",
+      "Understand the ideas of High, Middle and Low.",
+      "Understand why permanent war helps the Party.",
+      "Understand why power itself matters to the Party.",
+      "Understand why the room above the shop was never safe.",
+      "Understand who Mr. Charrington really is.",
+      "Understand what the broken paperweight symbolizes."
+    ],
+    "next_week": {
+      "chapter": "Chapter 5 — Two Plus Two",
+      "teaser": "Winston is now a prisoner inside the Ministry of Love. Then he sees O'Brien. For one moment, Winston believes O'Brien has also been arrested. He is wrong. And now the Party will try to change Winston's mind."
+    }
+  },
+  "implementation_notes": {
+    "primary_goal": "Story first. Learning around the story, not in the way of the story.",
+    "reading_rules": [
+      "Do not interrupt the story with mandatory exercises.",
+      "Allow the learner to read the full chapter before showing required questions.",
+      "Short page breaks or scene breaks are allowed for readability, but they must not insert tasks between story sections.",
+      "The secondary illustration may appear inside the story as visual support only, with no blocking question attached."
+    ],
+    "interaction_rules": [
+      "Quick Check, Language Check, Orwell's Question and Second Reflection appear only after End of Chapter.",
+      "Orwell's Question and Second Reflection must be choice-based, not open writing.",
+      "Speaking and Writing are optional classroom activities and must never block progress.",
+      "Vocabulary should work best as tap-to-open cards or lightweight glossary support."
+    ],
+    "ui_tone": [
+      "Cold, oppressive, adult, literary.",
+      "Avoid playful or childish gamification.",
+      "Use strong contrast, muted grayscale and restrained red accents."
+    ]
+  }
+}

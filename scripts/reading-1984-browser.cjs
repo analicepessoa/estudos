@@ -101,14 +101,14 @@ async function main(){
   assert.equal(await page.locator('[data-n84-open="3"]').isDisabled(),true);
   await openWeek(1);await page.locator('[data-n84-story-done]').click();await finishStages(1);
   assert.equal(await page.evaluate(()=>currentUser.xp),200,'replay grants no duplicate XP');
-  for(const n of [2,3]){
+  for(const n of [2,3,4]){
    await page.locator(`[data-n84-open="${n}"]`).last().click();await page.locator('.n84-story').first().waitFor();
    assert.equal(await page.locator('.n84-question').count(),0);
    await page.locator('[data-n84-story-done]').click();await finishStages(n);
   }
-  assert.equal(await page.evaluate(()=>currentUser.xp),600);
+  assert.equal(await page.evaluate(()=>currentUser.xp),800);
   assert.equal(await page.evaluate(()=>currentUser.unlockedFases.filter(x=>/^reading__metamorphosis/.test(x)).length),6,'old progress intact');
-  assert.ok((await page.locator('.n84-reader').innerText()).includes('Semana 4 em breve'));
+  assert.ok((await page.locator('.n84-reader').innerText()).includes('Semana 5 em breve'));
   await page.getByRole('button',{name:'Voltar à biblioteca',exact:true}).click();
   await page.evaluate(async()=>{currentUser.turma='room_1781212946093';await renderReadingLibrary()});
   let honour=await page.locator('.n84-honours').innerText();assert.ok(honour.includes('Carlos')&&honour.includes('Emiliana')&&!honour.includes('Maria Eduarda'));
@@ -130,7 +130,7 @@ async function main(){
   await page.getByRole('button',{name:'Voltar à biblioteca',exact:true}).click();await openWeek(1);
   await page.locator('[data-n84-word="winston"]').first().click();assert.ok((await page.locator('#n84-dictionary-meaning').innerText()).includes('protagonista'));
   assert.deepEqual(errors,[]);
-  console.log('PASS: complete weeks 1–3; locked continuation; story first; locked answers; over-half threshold and review retry; chapter audio; optional writing; resume; unique XP; separate book progress; classroom honours; account isolation; teacher preview; offline dictionary; mobile layout.');
+  console.log('PASS: complete weeks 1–4; locked continuation; story first; locked answers; over-half threshold and review retry; chapter audio; optional writing; resume; unique XP; separate book progress; classroom honours; account isolation; teacher preview; offline dictionary; mobile layout.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
