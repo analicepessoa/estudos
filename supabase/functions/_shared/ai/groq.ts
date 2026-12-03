@@ -119,7 +119,20 @@ function safeText(value: unknown, maximum: number): string {
   return typeof value === "string" ? value.trim().slice(0, maximum) : "";
 }
 
-export function parseTutorResult(content: string): ChatResult {
+function feedbackComparison(value: string): string {
+  const typos: Record<string, string> = { probally: "probably", wich: "which", opitions: "options", sistem: "system" };
+  return value.toLowerCase().replace(/\b(probally|wich|opitions|sistem)\b/g, word => typos[word])
+    .replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function currentCorrections(items: TutorCorrection[], latestMessage?: string): TutorCorrection[] {
+  return items.filter(item =>
+    (latestMessage === undefined || latestMessage.includes(item.original)) &&
+    feedbackComparison(item.original) !== feedbackComparison(item.corrected)
+  ).slice(0, 2);
+}
+
+export function parseTutorResult(content: string, latestMessage?: string): ChatResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -174,11 +187,16 @@ export function parseTutorResult(content: string): ChatResult {
     );
   }
 
-  return { reply, corrections, vocabulary };
+  return {
+    reply,
+    corrections: currentCorrections(corrections, latestMessage),
+    vocabulary: vocabulary.filter(item => latestMessage === undefined || latestMessage.includes(item.original)),
+  };
 }
 
 export function parseUtteranceAnalysis(
   content: string,
+  latestMessage?: string,
 ): UtteranceAnalysisResult {
   let parsed: unknown;
   try {
@@ -223,7 +241,8 @@ export function parseUtteranceAnalysis(
       "INVALID_AI_RESPONSE",
     );
   }
-  return { hasImportantCorrection, corrections };
+  const selected = currentCorrections(corrections, latestMessage);
+  return { hasImportantCorrection: hasImportantCorrection && selected.length > 0, corrections: selected };
 }
 
 function safeTextList(
@@ -386,7 +405,7 @@ export class GroqProvider implements AIProvider {
         );
       }
 
-      return parseTutorResult(content);
+      return parseTutorResult(content, request.messages.at(-1)?.content);
     } catch (error) {
       if (error instanceof AIProviderError) throw error;
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -468,6 +487,7 @@ export class GroqProvider implements AIProvider {
       }
       return parseUtteranceAnalysis(
         String(payload.choices?.[0]?.message?.content || "").trim(),
+        request.text,
       );
     } catch (error) {
       if (error instanceof AIProviderError) throw error;

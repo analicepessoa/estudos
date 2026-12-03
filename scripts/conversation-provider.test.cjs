@@ -45,3 +45,39 @@ test('retry output is still validated; no fabricated reply is substituted',async
 test('abort during recovery preserves timeout handling',async()=>{
   const {GroqProvider}=await provider();let calls=0;await withFetch(async()=>{if(++calls===1)return schemaFailure();throw new DOMException('Deadline exceeded','AbortError');},async()=>assert.rejects(new GroqProvider('test-key','existing-model').chat(request),e=>e.code==='GROQ_TIMEOUT'));assert.equal(calls,2);
 });
+test('feedback is limited to two exact excerpts from the latest message',async()=>{
+  const {parseTutorResult}=await provider();
+  const latest='Yesterday I go home. I want learn English. I am good in play games.';
+  const corrections=[
+    {original:'I have 20 years',corrected:'I am 20 years old',explanation:'Use be for age.'},
+    {original:'Yesterday I go',corrected:'Yesterday I went',explanation:'Use past tense with yesterday.'},
+    {original:'I want learn',corrected:'I want to learn',explanation:'Use to after want.'},
+    {original:'good in play',corrected:'good at playing',explanation:'Use at followed by an -ing form.'},
+  ];
+  const result=parseTutorResult(JSON.stringify({...valid,corrections}),latest);
+  assert.deepEqual(result.corrections.map(x=>x.original),['Yesterday I go','I want learn']);
+});
+test('obvious keyboard typos alone produce no correction block data',async()=>{
+  const {parseTutorResult}=await provider();
+  for(const [original,corrected] of [['probally','probably'],['wich','which'],['opitions','options'],['sistem','system']]){
+    const result=parseTutorResult(JSON.stringify({...valid,corrections:[{original,corrected,explanation:'Spelling.'}]}),'I wrote '+original+'.');assert.deepEqual(result.corrections,[]);
+  }
+});
+test('grammar and meaning-changing corrections survive typo filtering',async()=>{
+  const {parseTutorResult}=await provider();const latest='She probally like music. I saw a wich.';
+  const corrections=[{original:'She probally like',corrected:'She probably likes',explanation:'Use likes with she.'},{original:'a wich',corrected:'a witch',explanation:'Witch names the character you mean.'}];
+  assert.equal(parseTutorResult(JSON.stringify({...valid,corrections}),latest).corrections.length,2);
+});
+test('vocabulary includes only current Portuguese words or false-friend excerpts',async()=>{
+  const {parseTutorResult}=await provider();const result=parseTutorResult(JSON.stringify({...valid,vocabulary:[{original:'saudade',english:'missing someone'},{original:'pretend',english:'intend'}]}),'I pretend to travel next year.');assert.deepEqual(result.vocabulary,[{original:'pretend',english:'intend'}]);
+});
+test('natural messages keep feedback empty and provider receives current-turn filtering',async()=>{
+  const {GroqProvider}=await provider();
+  const req={systemPrompt:'Tutor',messages:[{role:'user',content:'Yesterday I go home.'},{role:'assistant',content:'What did you do at home?'},{role:'user',content:'I watched a movie with my family.'}]};
+  await withFetch(async()=>success({...valid,corrections:[{original:'Yesterday I go',corrected:'Yesterday I went',explanation:'Past tense.'}]}),async()=>{const result=await new GroqProvider('test','existing-model').chat(req);assert.deepEqual(result.corrections,[]);});
+});
+test('spoken feedback uses only current utterance, with two corrections maximum',async()=>{
+  const {parseUtteranceAnalysis}=await provider();const corrections=[{original:'I want learn',corrected:'I want to learn',explanation:'Use to.'},{original:'she like',corrected:'she likes',explanation:'Agreement.'},{original:'good in play',corrected:'good at playing',explanation:'Use at and -ing.'}];
+  assert.equal(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),'I want learn; she like games; good in play.').corrections.length,2);
+  assert.deepEqual(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),'I enjoy cooking.'),{hasImportantCorrection:false,corrections:[]});
+});
