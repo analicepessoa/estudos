@@ -11,6 +11,7 @@ export interface ChatRequest {
 }
 
 export interface TutorCorrection {
+  pattern?: string;
   original: string;
   corrected: string;
   explanation: string;

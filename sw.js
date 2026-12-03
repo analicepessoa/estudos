@@ -1,7 +1,7 @@
 // Service Worker — Analice Pessoa · English
 // Troque a versão (v1, v2...) sempre que publicar uma atualização do app,
 // para forçar os celulares a baixarem a versão nova.
-const CACHE = 'ap-english-v143';
+const CACHE = 'ap-english-v144';
 const PILOT_AUDIO_CACHE = 'ap-is08-static-audio-v1';
 
 self.addEventListener('message', (event) => {
@@ -51,7 +51,7 @@ const APP_SHELL = [
   './assets/conversation-practice.css',
   './assets/conversation-live.js',
   './assets/conversation-pcm-worklet.js',
-  './assets/conversation-practice.js?v=20261203.2',
+  './assets/conversation-practice.js?v=20261203.3',
   './book-audio-data.js',
   './book-audio-data-2.js',
   './livros/a%20metamorfose/reading-data.js',

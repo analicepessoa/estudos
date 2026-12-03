@@ -94,3 +94,33 @@ test('meaning-changing apostrophes, decimals and commas are not discarded',async
   const {parseTutorResult}=await provider();const corrections=[{original:'were happy',corrected:"we're happy",explanation:'Use we are for the intended subject and tense.'},{original:'35',corrected:'3.5',explanation:'The decimal changes the quantity.'},{original:"Let's eat grandma",corrected:"Let's eat, grandma",explanation:'The comma shows that you are addressing grandma.'}];
   assert.equal(parseTutorResult(JSON.stringify({...valid,corrections}),"were happy about 35. Let's eat grandma.").corrections.length,3);
 });
+test('report participation counts sentences, ignores greetings and never counts tutor turns',async()=>{
+  const {substantiveSentenceCount}=await import(moduleUrl(path.join(root,'supabase/functions/_shared/conversation-request.ts')));
+  const source=fs.readFileSync(path.join(root,'assets/conversation-practice.js'),'utf8');const start=source.indexOf('  function substantiveSentenceCount('),end=source.indexOf('  function hideTextEvaluation',start);
+  const countInClient=require('node:vm').runInNewContext(source.slice(start,end)+'; substantiveSentenceCount;');
+  const cases=[
+    [[],0],[[{role:'user',content:"Hi! Hello. Yes. No. Ok. I'm fine."}],0],
+    [[{role:'assistant',content:'I live in Brazil. I enjoy learning English. I work at a school. I like listening to music. My favorite color is blue.'}],0],
+    [[{role:'user',content:'I live in Brazil. I enjoy learning English. I work at a school. I like listening to music. My favorite color is blue.'}],5],
+    [[{role:'user',content:'yes yes yes yes. hi hello hey ok.'}],0],
+  ];for(const [messages,expected] of cases){assert.equal(substantiveSentenceCount(messages),expected);assert.equal(countInClient(messages),expected);}
+});
+test('report validation preserves early turns beyond the chat 18-message window',async()=>{
+  const {validatedReportMessages}=await import(moduleUrl(path.join(root,'supabase/functions/_shared/conversation-request.ts')));
+  const messages=Array.from({length:30},(_,i)=>({role:i%2?'user':'assistant',content:'This is substantive message number '+i+'.'}));
+  const result=validatedReportMessages(messages);assert.equal(result.length,30);assert.equal(result[0].content,messages[0].content);
+  assert.equal(validatedReportMessages(Array.from({length:201},()=>messages[0])),null);
+  assert.equal(validatedReportMessages([{role:'system',content:'Invalid role'}]),null);
+});
+test('report provider does not call the AI for fewer than five substantive sentences',async()=>{
+  const {GroqProvider}=await provider();let calls=0;await withFetch(async()=>{calls++;throw Error('Must not call API');},async()=>assert.rejects(new GroqProvider('test','model').generateConversationReport({systemPrompt:'Report',messages:[{role:'user',content:'Hello.'}]}),e=>e.code==='INSUFFICIENT_CONVERSATION'&&e.message.startsWith('A conversa foi muito curta')));assert.equal(calls,0);
+});
+test('report groups at most two actual student examples per pattern and retains three practice sentences',async()=>{
+  const {parseConversationReport,GroqProvider}=await provider();
+  const messages=[{role:'user',content:'Yesterday I go to school. Yesterday I eat at home. Yesterday I see a movie. I want learn more English. I work in a school.'},{role:'assistant',content:'I has an apple.'}];
+  const make=(original,corrected,pattern)=>({original,corrected,pattern,explanation:'Use a estrutura adequada.'});
+  const report={grammar:['Tempos verbais','Infinitivo'],vocabulary:['Ampliar expressões de rotina.'],communication:['Você apresentou sua rotina com clareza.'],importantCorrections:[make('Yesterday I go','Yesterday I went','Tempos verbais'),make('Yesterday I eat','Yesterday I ate','Tempos verbais'),make('Yesterday I see','Yesterday I saw','Tempos verbais'),make('I want learn','I want to learn','Infinitivo'),make('I has an apple','I have an apple','Concordância')],newUsefulExpressions:['I went to school yesterday.','I ate lunch at home.','I want to learn English.'],suggestedPractice:'Pratique o passado e o infinitivo com to.'};
+  const result=parseConversationReport(JSON.stringify(report),messages);assert.equal(result.importantCorrections.length,3);assert.equal(result.newUsefulExpressions.length,3);assert.ok(result.importantCorrections.every(c=>c.pattern));
+  await withFetch(async(_,options)=>{const body=JSON.parse(options.body);assert.equal(body.messages.length,messages.length+1);return success(report);},async()=>assert.equal((await new GroqProvider('test','model').generateConversationReport({systemPrompt:'Relatório em português',messages})).importantCorrections.length,3));
+  assert.throws(()=>parseConversationReport(JSON.stringify({...report,newUsefulExpressions:['Only one.']}),messages),e=>e.code==='INVALID_AI_RESPONSE');
+});

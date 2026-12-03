@@ -10,6 +10,7 @@ import {
   UtteranceAnalysisRequest,
   UtteranceAnalysisResult,
 } from "./provider.ts";
+import { substantiveSentenceCount, SHORT_REPORT_MESSAGE } from "../conversation-request.ts";
 
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -93,11 +94,12 @@ const CONVERSATION_REPORT_SCHEMA = {
       items: {
         type: "object",
         properties: {
+          pattern: { type: "string" },
           original: { type: "string" },
           corrected: { type: "string" },
           explanation: { type: "string" },
         },
-        required: ["original", "corrected", "explanation"],
+        required: ["pattern", "original", "corrected", "explanation"],
         additionalProperties: false,
       },
     },
@@ -260,20 +262,21 @@ function safeTextList(
 
 function safeCorrections(value: unknown): TutorCorrection[] {
   return Array.isArray(value)
-    ? value.slice(0, 5).map((item): TutorCorrection | null => {
+    ? value.map((item): TutorCorrection | null => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const correction = item as Record<string, unknown>;
       const original = safeText(correction.original, 300);
       const corrected = safeText(correction.corrected, 300);
       const explanation = safeText(correction.explanation, 240);
+      const pattern = safeText(correction.pattern, 120);
       return original && corrected && explanation
-        ? { original, corrected, explanation }
+        ? { original, corrected, explanation, ...(pattern ? { pattern } : {}) }
         : null;
     }).filter((item): item is TutorCorrection => item !== null)
     : [];
 }
 
-export function parseConversationReport(content: string): ConversationReport {
+export function parseConversationReport(content: string, messages?: ChatRequest["messages"]): ConversationReport {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -309,12 +312,23 @@ export function parseConversationReport(content: string): ConversationReport {
       "INVALID_AI_RESPONSE",
     );
   }
+  const examplesPerPattern = new Map<string, number>();
+  const importantCorrections = safeCorrections(value.importantCorrections).filter(item => {
+    if (messages && !messages.some(message => message.role === "user" && message.content.includes(item.original))) return false;
+    if (feedbackComparison(item.original) === feedbackComparison(item.corrected)) return false;
+    const pattern = item.pattern || "Gramática e naturalidade";
+    const count = examplesPerPattern.get(pattern) || 0;
+    examplesPerPattern.set(pattern, count + 1);
+    return count < 2;
+  });
+  const practice = safeTextList(value.newUsefulExpressions, 3, 180);
+  if (messages && practice.length !== 3) throw new AIProviderError("O relatório veio incompleto. Tente novamente.", 502, "INVALID_AI_RESPONSE");
   return {
-    grammar: safeTextList(value.grammar, 3, 240),
+    grammar: safeTextList(value.grammar, 100, 240),
     vocabulary: safeTextList(value.vocabulary, 3, 240),
     communication: safeTextList(value.communication, 3, 240),
-    importantCorrections: safeCorrections(value.importantCorrections),
-    newUsefulExpressions: safeTextList(value.newUsefulExpressions, 3, 180),
+    importantCorrections,
+    newUsefulExpressions: practice,
     suggestedPractice: safeText(value.suggestedPractice, 300),
   };
 }
@@ -516,6 +530,9 @@ export class GroqProvider implements AIProvider {
   async generateConversationReport(
     request: ConversationReportRequest,
   ): Promise<ConversationReport> {
+    if (substantiveSentenceCount(request.messages) < 5) {
+      throw new AIProviderError(SHORT_REPORT_MESSAGE, 422, "INSUFFICIENT_CONVERSATION");
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
@@ -532,7 +549,7 @@ export class GroqProvider implements AIProvider {
             ...request.messages,
           ],
           temperature: 0.35,
-          max_completion_tokens: 700,
+          max_completion_tokens: 3072,
           reasoning_effort: "low",
           include_reasoning: false,
           response_format: {
@@ -569,6 +586,7 @@ export class GroqProvider implements AIProvider {
       }
       return parseConversationReport(
         String(payload.choices?.[0]?.message?.content || "").trim(),
+        request.messages,
       );
     } catch (error) {
       if (error instanceof AIProviderError) throw error;

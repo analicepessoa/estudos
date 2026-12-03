@@ -25,7 +25,8 @@
     persistenceChain:Promise.resolve(),
     sessionMode:'text',
     startedAt:0,
-    sheetReportSent:false
+    sheetReportSent:false,
+    textReport:null,textReportMessage:'',liveReportMessage:'',reportPending:false,reportEpoch:0,textEnded:false
   };
 
   function element(id){return document.getElementById(id);}
@@ -95,6 +96,9 @@
       : currentUser?.id||'';
     if(state.ownerId===ownerId)return;
     state.ownerId=ownerId;
+    state.reportEpoch++;
+    state.reportPending=false;
+    state.textReport=null;state.textReportMessage='';state.liveReportMessage='';state.textEnded=false;
     state.level=readSavedLevel();
     state.messages=[];
     state.pending=false;
@@ -304,10 +308,12 @@
 
   function saveLiveReportSilently(report){
     if(!canPersistConversation()||!report)return;
+    const owner=state.ownerId;
+    const session=state.sessionId?Promise.resolve(state.sessionId):state.sessionCreation;
     state.persistenceChain=state.persistenceChain
       .then(async()=>{
-        const sessionId=await ensureConversationSession();
-        if(!sessionId)return;
+        const sessionId=await session;
+        if(!sessionId||state.ownerId!==owner)return;
         const {error}=await sbClient.from('conversation_sessions')
           .update({report})
           .eq('id',sessionId);
@@ -499,6 +505,7 @@
       return;
     }
     state.started=true;
+    state.reportEpoch++;state.reportPending=false;state.textReport=null;state.textReportMessage='';state.textEnded=false;hideTextEvaluation();
     const greetingMessage={role:'assistant',content:greeting()};
     state.messages=[greetingMessage];
     state.sessionMode='text';
@@ -515,7 +522,8 @@
   }
 
   function changeConversationLevel(){
-    if(state.pending||state.livePending)return;
+    if(state.pending||state.livePending||state.reportPending)return;
+    state.reportEpoch++;hideTextEvaluation();state.textEnded=false;
     if(state.sessionMode==='live_voice'){
       reportConversationStudy({mode:'live_voice',report:state.liveReport});
     }else if(state.started){
@@ -663,7 +671,8 @@
   }
 
   async function startLiveConversation(){
-    if(state.livePending||state.liveStarted)return;
+    if(state.livePending||state.liveStarted||state.reportPending)return;
+    state.reportEpoch++;state.liveReportMessage='';
     const config=state.liveConfig;
     if(!config?.enabled||!config.model){
       setConversationError('A conversa ao vivo ainda não está disponível.');
@@ -821,7 +830,7 @@
       ? items.slice(0,maximum).map(item=>String(item||'').trim()).filter(Boolean)
       : [];
     const corrections=Array.isArray(value.importantCorrections)
-      ? value.importantCorrections.slice(0,5).map(correctionWorthShowing).filter(Boolean)
+      ? value.importantCorrections.map(correctionWorthShowing).filter(Boolean)
       : [];
     const suggestedPractice=String(value.suggestedPractice||'').trim();
     return {grammar:textList(value.grammar),vocabulary:textList(value.vocabulary),communication:textList(value.communication),importantCorrections:corrections,newUsefulExpressions:textList(value.newUsefulExpressions),suggestedPractice};
@@ -842,67 +851,72 @@
     return section;
   }
 
-  function renderLiveReport(){
-    const container=element('conversation-live-report');
-    if(!container)return;
-    const report=state.liveReport;
-    container.replaceChildren();
-    container.classList.toggle('hidden',!report);
-    if(!report)return;
-    const title=document.createElement('h2');
-    title.textContent='Conversation Report';
-    container.appendChild(title);
-    [
-      reportList('Grammar',report.grammar),
-      reportList('Vocabulary',report.vocabulary),
-      reportList('Communication',report.communication),
-      reportList('New useful expressions',report.newUsefulExpressions)
-    ].filter(Boolean).forEach(section=>container.appendChild(section));
-    if(report.importantCorrections.length){
-      const corrections=document.createElement('section');
-      const heading=document.createElement('strong');
-      heading.textContent='Important corrections';
-      corrections.appendChild(heading);
-      report.importantCorrections.forEach(correction=>{
-        const row=document.createElement('p');
-        row.textContent=`${correction.original} → ${correction.corrected}`;
-        corrections.appendChild(row);
-      });
-      container.appendChild(corrections);
-    }
-    if(report.suggestedPractice){
-      const practice=document.createElement('p');
-      practice.className='conversation-live-report-practice';
-      practice.textContent=`Next practice: ${report.suggestedPractice}`;
-      container.appendChild(practice);
-    }
-  }
 
-  async function generateLiveReport(){
-    if(state.liveReport||!sbClient)return;
-    const messages=state.liveTranscripts
-      .filter(item=>item.final&&item.content)
-      .slice(-MAX_HISTORY_MESSAGES)
-      .map(item=>({role:item.role,content:item.content.slice(0,MAX_MESSAGE_LENGTH)}));
-    if(!messages.length)return;
-    const note=element('conversation-live-note');
-    if(note)note.textContent='Preparing your conversation report...';
-    try{
-      const {data,error}=await sbClient.functions.invoke('conversation-ai',{
-        body:{action:'generate_report',level:state.level,messages}
-      });
-      if(error)throw error;
-      const report=normalizedLiveReport(data);
-      if(!report)throw new Error('Relatório inválido.');
-      state.liveReport=report;
-      renderLiveReport();
-      saveLiveReportSilently(report);
-      if(note)note.textContent='Your report is ready.';
-    }catch(error){
-      console.warn('O relatório da conversa não pôde ser criado:',error);
-      if(note)note.textContent='Your conversation was saved. The report could not be created right now.';
-    }
+  const SHORT_REPORT_MESSAGE='A conversa foi muito curta para gerar uma avaliação completa. Tente trocar pelo menos 5 frases completas na próxima sessão!';
+  function substantiveSentenceCount(messages){
+    let count=0;const segmenter=new Intl.Segmenter('en',{granularity:'sentence'});
+    for(const message of messages){if(message.role!=='user')continue;
+      for(const part of segmenter.segment(message.content)){
+        const words=part.segment.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[];
+        if(words.length>=4&&!words.every(word=>['hi','hello','hey','yes','no','ok','okay','thanks'].includes(word)))count++;
+      }
+    }return count;
   }
+  function hideTextEvaluation(){
+    element('conversation-text-report')?.classList.add('hidden');
+    element('conversation-evaluation-actions')?.classList.add('hidden');
+  }
+  function textReportContainer(){
+    let container=element('conversation-text-report');if(container)return container;
+    container=document.createElement('section');container.id='conversation-text-report';container.className='conversation-live-report hidden';container.setAttribute('aria-live','polite');
+    const parent=document.querySelector('#view-conversation .conversation-shell');parent.appendChild(container);
+    const actions=document.createElement('div');actions.id='conversation-evaluation-actions';actions.className='conversation-live-actions hidden';
+    for(const [label,action] of [['Nova conversa',changeConversationLevel],['Voltar ao início',closeConversationPractice],['Tentar avaliação novamente',()=>generateSessionReport('text')]]){
+      const button=document.createElement('button');button.type='button';button.className='btn btn-orange';button.textContent=label;button.addEventListener('click',action);actions.appendChild(button);
+    }parent.appendChild(actions);return container;
+  }
+  function renderSessionReport(mode){
+    const prefix=mode==='text'?'text':'live',report=state[prefix+'Report'],notice=state[prefix+'ReportMessage'];
+    const container=mode==='text'?textReportContainer():element('conversation-live-report');if(!container)return;
+    container.replaceChildren();container.classList.toggle('hidden',!report&&!notice&&!state.reportPending);
+    const actions=element('conversation-evaluation-actions');
+    if(mode==='text'&&actions){actions.classList.remove('hidden');Array.from(actions.children).forEach(button=>button.disabled=state.reportPending);actions.lastElementChild.hidden=Boolean(report)||notice===SHORT_REPORT_MESSAGE;}
+    if(!report){if(notice||state.reportPending){const p=document.createElement('p');p.textContent=notice||'Preparando sua avaliação...';container.appendChild(p);}return;}
+    function listSection(title,items,empty){
+      const section=reportList(title,items);if(section){container.appendChild(section);return;}
+      const fallback=document.createElement('section'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=title;p.textContent=empty;fallback.append(h,p);container.appendChild(fallback);
+    }
+    listSection('1. Resumo Geral & Pontos Fortes',report.communication,'Não há evidência suficiente para detalhar pontos fortes nesta seção.');
+    const errors=document.createElement('section'),heading=document.createElement('strong');heading.textContent='2. Mapa de Erros (Agrupados por Padrão)';errors.appendChild(heading);
+    const groups=new Map();for(const correction of report.importantCorrections){const pattern=correction.pattern||report.grammar[0]||'Gramática e naturalidade';if(!groups.has(pattern))groups.set(pattern,[]);groups.get(pattern).push(correction);}
+    for(const [pattern,examples] of groups){const name=document.createElement('h4');name.textContent=pattern;errors.appendChild(name);examples.slice(0,2).forEach(example=>{const p=document.createElement('p');p.textContent='✕ '+example.original+' → ✓ '+example.corrected;errors.appendChild(p);if(example.explanation){const explanation=document.createElement('p');explanation.textContent=example.explanation;errors.appendChild(explanation);}});}
+    if(!groups.size){const p=document.createElement('p');p.textContent='Não foram identificados padrões de erros reais nos exemplos avaliados.';errors.appendChild(p);}container.appendChild(errors);
+    listSection('3. O Que Ficou Faltando',report.vocabulary,'Não foram identificadas outras lacunas com evidência suficiente nesta conversa.');
+    const focus=document.createElement('section'),title=document.createElement('strong'),goals=document.createElement('p');title.textContent='4. Foco para a Próxima Sessão';goals.textContent=report.suggestedPractice;focus.append(title,goals);
+    const examples=document.createElement('ul');report.newUsefulExpressions.forEach(text=>{const item=document.createElement('li');item.textContent=text;examples.appendChild(item);});focus.appendChild(examples);container.appendChild(focus);
+  }
+  function renderLiveReport(){renderSessionReport('live_voice');}
+  async function generateSessionReport(mode){
+    const prefix=mode==='text'?'text':'live',key=prefix+'Report',noticeKey=prefix+'ReportMessage';
+    if(state[key]||state.reportPending)return;
+    const messages=(mode==='text'?state.messages:state.liveTranscripts.filter(item=>item.final)).filter(item=>item.content).map(item=>({role:item.role,content:item.content}));
+    state[noticeKey]='';
+    if(substantiveSentenceCount(messages)<5){state[noticeKey]=SHORT_REPORT_MESSAGE;renderSessionReport(mode);if(mode==='text')textReportContainer().scrollIntoView({block:'start'});return;}
+    if(messages.length>200||messages.reduce((n,m)=>n+m.content.length,0)>60000){state[noticeKey]='A sessão excede o limite de avaliação integral. Seu histórico foi preservado; nenhuma avaliação parcial foi gerada.';renderSessionReport(mode);return;}
+    if(teacherPreviewActive()){state[noticeKey]='Para gerar uma avaliação real, entre com uma conta de aluno de teste.';renderSessionReport(mode);return;}
+    const epoch=state.reportEpoch,owner=state.ownerId;state.reportPending=true;renderSessionReport(mode);
+    try{
+      if(!sbClient)throw new Error('Supabase indisponível.');
+      const {data,error}=await sbClient.functions.invoke('conversation-ai',{body:{action:'generate_report',level:state.level,messages}});
+      if(epoch!==state.reportEpoch||owner!==state.ownerId)return;
+      if(error)throw error;
+      if(data?.eligible===false){state[noticeKey]=data.message||SHORT_REPORT_MESSAGE;return;}
+      const report=normalizedLiveReport(data);if(!report||report.newUsefulExpressions.length!==3)throw new Error('Relatório incompleto.');
+      state[key]=report;saveLiveReportSilently(report);
+    }catch(error){if(epoch===state.reportEpoch&&owner===state.ownerId){console.warn('A avaliação não pôde ser criada:',error);state[noticeKey]='Sua conversa foi preservada. Não foi possível gerar a avaliação agora. Tente novamente.';}}
+    finally{if(epoch===state.reportEpoch&&owner===state.ownerId){state.reportPending=false;renderSessionReport(mode);if(mode==='text')textReportContainer().scrollIntoView({block:'start'});}}
+  }
+  function generateLiveReport(){return generateSessionReport('live_voice');}
 
   async function friendlyFunctionError(error){
     let message='Não consegui falar com o tutor agora. Tente novamente em alguns instantes.';
@@ -940,7 +954,7 @@
     };
     if(!original||!corrected)return null;
     if(comparable(original)===comparable(corrected))return null;
-    return {original,corrected,explanation};
+    return {original,corrected,explanation,...(item.pattern?{pattern:String(item.pattern)}:{})};
   }
 
   function previewCorrection(original,corrected,explanation){
@@ -1118,6 +1132,7 @@
   }
 
   async function openConversationPractice(){
+    hideTextEvaluation();
     window.recordStudentUsageArea?.('conversation');
     const realStudent=currentUser?.role==='student'&&Boolean(currentUser?.id);
     if(!realStudent&&!teacherPreviewActive()){
@@ -1169,20 +1184,14 @@
   }
 
   async function finishTextConversation(){
-    if(!state.started||state.pending)return;
-    finishConversationSessionSilently();
-    reportConversationStudy({mode:'text'});
-    clearActiveTextSession();
-    await state.persistenceChain;
-    state.started=false;
-    state.messages=[];
-    state.sessionId='';
-    state.sessionCreation=null;
-    state.startedAt=0;
-    state.sheetReportSent=false;
+    if((!state.started&&!state.textEnded)||state.pending||state.reportPending)return;
+    if(!state.textEnded){
+      finishConversationSessionSilently();clearActiveTextSession();await state.persistenceChain;
+      state.started=false;state.textEnded=true;
+    }
     element('conversation-chat')?.classList.add('hidden');
-    showView('student');
-    switchStudentTab('inicio');
+    await generateSessionReport('text');
+    reportConversationStudy({mode:'text',report:state.textReport});
   }
 
   function handleComposerKeydown(event){
@@ -1193,6 +1202,8 @@
   }
 
   document.addEventListener('DOMContentLoaded',()=>{
+    const finish=document.querySelector('[onclick="finishTextConversation()"]');
+    if(finish){finish.textContent='Encerrar e Avaliar';finish.setAttribute('aria-label','Encerrar e Avaliar');}
     const input=element('conversation-input');
     input?.addEventListener('input',()=>{
       resizeComposer();
@@ -1212,7 +1223,7 @@
 
   window.openConversationPractice=openConversationPractice;
   window.isConversationInProgress=()=>Boolean(
-    (state.sessionMode==='text'&&state.started)||state.livePending||state.liveStarted
+    (state.sessionMode==='text'&&state.started)||state.livePending||state.liveStarted||state.reportPending
   );
   window.closeConversationPractice=closeConversationPractice;
   window.finishTextConversation=finishTextConversation;

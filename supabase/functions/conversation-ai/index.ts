@@ -11,6 +11,8 @@ import {
   MAX_MESSAGE_LENGTH,
   validatedMessages,
   validatedReportMessages,
+  substantiveSentenceCount,
+  SHORT_REPORT_MESSAGE,
 } from "../_shared/conversation-request.ts";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -108,7 +110,7 @@ Deno.serve(async (request) => {
   }
 
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 20_000) {
+  if (contentLength > 128_000) {
     return errorResponse(
       "REQUEST_TOO_LARGE",
       "A conversa enviada é muito grande.",
@@ -136,6 +138,9 @@ Deno.serve(async (request) => {
   }
 
   const action = typeof body.action === "string" ? body.action : "chat";
+  if (action !== "generate_report" && contentLength > 20_000) {
+    return errorResponse("REQUEST_TOO_LARGE", "A conversa enviada é muito grande.", 413);
+  }
   if (!enforceRateLimit(`${user.id}:${action}`)) {
     return errorResponse(
       "RATE_LIMIT",
@@ -177,13 +182,19 @@ Deno.serve(async (request) => {
   }
 
   if (action === "generate_report") {
+    if (Array.isArray(body.messages) && body.messages.length === 0) {
+      return jsonResponse({ eligible: false, message: SHORT_REPORT_MESSAGE });
+    }
     const messages = validatedReportMessages(body.messages);
     if (!messages) {
       return errorResponse(
         "INVALID_MESSAGES",
-        "Não há conversa suficiente para criar o relatório.",
+        "O histórico não é válido ou excede o limite de avaliação. A conversa foi preservada.",
         400,
       );
+    }
+    if (substantiveSentenceCount(messages) < 5) {
+      return jsonResponse({ eligible: false, message: SHORT_REPORT_MESSAGE });
     }
     try {
       const level = normalizeStudentLevel(body.level);
