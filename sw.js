@@ -1,7 +1,7 @@
 // Service Worker — Analice Pessoa · English
 // Troque a versão (v1, v2...) sempre que publicar uma atualização do app,
 // para forçar os celulares a baixarem a versão nova.
-const CACHE = 'ap-english-v148';
+const CACHE = 'ap-english-v149';
 const PILOT_AUDIO_CACHE = 'ap-is08-static-audio-v1';
 
 self.addEventListener('message', (event) => {
@@ -30,10 +30,11 @@ const APP_SHELL = [
   './assets/ask-kookie/kookie-hero.webp',
   './assets/azure-static-audio.js?v=135',
   './assets/azure-audio-pilot.js?v=134',
-  './assets/reading/reader-1984.js?v=148',
+  './assets/reading/reader-1984.js?v=149',
   './assets/reading/reader-1984.css?v=148',
-  './livros/1984/app/audio/week1-timings.json?v=148',
-  './livros/1984/app/audio/week2-timings.json?v=148',
+  './livros/1984/app/audio/week1-timings.json?v=149',
+  './livros/1984/app/audio/week2-timings.json?v=149',
+  './livros/1984/app/audio/week3-timings.json?v=149',
   './livros/1984/app/dictionary.json',
   './livros/1984/app/week1_app_content.json',
   './livros/1984/app/week2_app_content.json',
@@ -144,8 +145,8 @@ self.addEventListener('fetch', (event) => {
   // progresso eternamente em "Salvando...", mesmo com internet disponível.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Narração em partes: o navegador controla streaming e requisições parciais.
-  if (/\/livros\/1984\/app\/audio\/week(?:1-part[12]|[12]-complete)\.mp3$/.test(url.pathname)) return;
+  // Narração do livro: o navegador controla streaming e requisições parciais.
+  if (/\/livros\/1984\/app\/audio\/week(?:1-part[12]|[123]-complete)\.mp3$/.test(url.pathname)) return;
 
   // Videos and captions are requested only on demand, outside the shared PWA cache.
   if (req.destination === 'video' || req.destination === 'track' || /\.(?:mp4|webm|mov|m4v|vtt)$/i.test(url.pathname)) return;

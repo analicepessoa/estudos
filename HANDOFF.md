@@ -1,5 +1,10 @@
 # Handoff
 
+## 1984 — narração da Semana 3, 03/12/2026
+
+- Três WAVs fornecidos pela professora unidos em um MP3 contínuo de 473,6 segundos; arquivos originais preservados. As palavras foram alinhadas por reconhecimento local, com 1.217 de 1.270 palavras totais correspondentes (95,8%); os 50 termos do End of Chapter não constam na gravação e seguem disponíveis no texto.
+- Pontos próximos às duas junções foram conferidos na sequência da história; o leitor mantém controle nativo de pausa, retomada e avanço, botão Parar e destaque aproximado sincronizado. Semanas 1 e 2 preservadas; 4–6 continuam com voz do aparelho. Cache previsto: ap-english-v149.
+
 ## 1984 — narração contínua e acompanhamento do texto, 03/12/2026
 
 - As gravações originais fornecidas para as semanas 1 e 2 são unidas em um MP3 por semana; o player nativo permite pausar, retomar e avançar, com botão Parar. Os WAVs originais permanecem na pasta de livros. As faixas são carregadas sob demanda e precisam de conexão.

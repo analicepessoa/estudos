@@ -126,17 +126,27 @@ async function main(){
   for(const n of [2,3,4,5,6]){
    await page.locator(`[data-n84-open="${n}"]`).last().click();await page.locator('.n84-story').first().waitFor();
    assert.equal(await page.locator('.n84-question').count(),0);
-   if(n===2){
-    const second=page.locator('#n84-recording');assert.ok((await second.getAttribute('src')).includes('week2-complete.mp3'));
+   if(n===2||n===3){
+    const second=page.locator('#n84-recording');assert.ok((await second.getAttribute('src')).includes(`week${n}-complete.mp3`));
     await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
-    assert.ok(await second.evaluate(el=>el.duration>538&&el.duration<542),'second week recording includes all three source files');
-    const timing=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week2-timings.json'))).timings.find(x=>x[1]>60&&x[2]-x[1]>.15);
+    const duration=await second.evaluate(el=>el.duration);assert.ok(n===2?duration>538&&duration<542:duration>472&&duration<476,`week ${n} includes all three source files`);
+    const allTimings=JSON.parse(fs.readFileSync(path.join(root,`livros/1984/app/audio/week${n}-timings.json`))).timings;
+    const timing=allTimings.find(x=>x[1]>60&&x[2]-x[1]>.15);
     await second.evaluate(el=>el.play());await page.waitForFunction(()=>Boolean(document.querySelector('.n84-speaking')));await second.evaluate(el=>el.pause());
     await second.evaluate((el,t)=>{el.currentTime=(t[1]+t[2])/2;},timing);
     await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),timing[0]);
+    if(n===3){
+     assert.notEqual(await page.locator('.n84-speaking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','spoken word is visibly highlighted');
+     await page.locator('.n84-speaking').click();assert.equal(await page.locator('.n84-dictionary[open]').count(),1,'highlighted words still open the dictionary');await page.keyboard.press('Escape');
+     for(const target of [194,375]){
+     const near=allTimings.filter(item=>item[2]-item[1]>.15).reduce((a,b)=>Math.abs(b[1]-target)<Math.abs(a[1]-target)?b:a);
+     await second.evaluate((el,item)=>{el.currentTime=(item[1]+item[2])/2;},near);
+     await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),near[0]);
+     assert.ok((await second.getAttribute('src')).includes('week3-complete.mp3'),'source stays continuous across original parts');
+    }}
     await page.locator('[data-n84-stop]').click();assert.equal(await second.evaluate(el=>el.paused&&el.currentTime===0),true);
    }
-   if(n===3){
+   if(n===4){
     await page.locator('[data-n84-audio]').click();
     assert.ok((await page.evaluate(()=>audioPlayed.at(-1))).length>100);
     await page.locator('[data-n84-pause]').click();assert.equal(await page.locator('[data-n84-pause]').innerText(),'Continuar');
