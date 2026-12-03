@@ -45,7 +45,7 @@ test('retry output is still validated; no fabricated reply is substituted',async
 test('abort during recovery preserves timeout handling',async()=>{
   const {GroqProvider}=await provider();let calls=0;await withFetch(async()=>{if(++calls===1)return schemaFailure();throw new DOMException('Deadline exceeded','AbortError');},async()=>assert.rejects(new GroqProvider('test-key','existing-model').chat(request),e=>e.code==='GROQ_TIMEOUT'));assert.equal(calls,2);
 });
-test('feedback is limited to two exact excerpts from the latest message',async()=>{
+test('all real corrections from the latest message survive without a two-item cap',async()=>{
   const {parseTutorResult}=await provider();
   const latest='Yesterday I go home. I want learn English. I am good in play games.';
   const corrections=[
@@ -55,11 +55,11 @@ test('feedback is limited to two exact excerpts from the latest message',async()
     {original:'good in play',corrected:'good at playing',explanation:'Use at followed by an -ing form.'},
   ];
   const result=parseTutorResult(JSON.stringify({...valid,corrections}),latest);
-  assert.deepEqual(result.corrections.map(x=>x.original),['Yesterday I go','I want learn']);
+  assert.deepEqual(result.corrections.map(x=>x.original),['Yesterday I go','I want learn','good in play']);
 });
 test('obvious keyboard typos alone produce no correction block data',async()=>{
   const {parseTutorResult}=await provider();
-  for(const [original,corrected] of [['probally','probably'],['wich','which'],['opitions','options'],['sistem','system']]){
+  for(const [original,corrected] of [['probally','probably'],['wich','which'],['opitions','options'],['sistem','system'],["did'nt","didn't"]]){
     const result=parseTutorResult(JSON.stringify({...valid,corrections:[{original,corrected,explanation:'Spelling.'}]}),'I wrote '+original+'.');assert.deepEqual(result.corrections,[]);
   }
 });
@@ -76,8 +76,21 @@ test('natural messages keep feedback empty and provider receives current-turn fi
   const req={systemPrompt:'Tutor',messages:[{role:'user',content:'Yesterday I go home.'},{role:'assistant',content:'What did you do at home?'},{role:'user',content:'I watched a movie with my family.'}]};
   await withFetch(async()=>success({...valid,corrections:[{original:'Yesterday I go',corrected:'Yesterday I went',explanation:'Past tense.'}]}),async()=>{const result=await new GroqProvider('test','existing-model').chat(req);assert.deepEqual(result.corrections,[]);});
 });
-test('spoken feedback uses only current utterance, with two corrections maximum',async()=>{
+test('spoken feedback includes all real errors from the current utterance',async()=>{
   const {parseUtteranceAnalysis}=await provider();const corrections=[{original:'I want learn',corrected:'I want to learn',explanation:'Use to.'},{original:'she like',corrected:'she likes',explanation:'Agreement.'},{original:'good in play',corrected:'good at playing',explanation:'Use at and -ing.'}];
-  assert.equal(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),'I want learn; she like games; good in play.').corrections.length,2);
+  assert.equal(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),'I want learn; she like games; good in play.').corrections.length,3);
   assert.deepEqual(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),'I enjoy cooking.'),{hasImportantCorrection:false,corrections:[]});
+});
+test('per-turn corrections and vocabulary are not silently truncated after five items',async()=>{
+  const {parseTutorResult,parseUtteranceAnalysis}=await provider();
+  const corrections=Array.from({length:7},(_,i)=>({original:`error${i}`,corrected:`natural phrase ${i}`,explanation:'Use the natural structure.'}));
+  const vocabulary=Array.from({length:7},(_,i)=>({original:`palavra${i}`,english:`word ${i}`}));
+  const latest=corrections.map(x=>x.original).concat(vocabulary.map(x=>x.original)).join(' ');
+  const result=parseTutorResult(JSON.stringify({...valid,corrections,vocabulary}),latest);
+  assert.equal(result.corrections.length,7);assert.equal(result.vocabulary.length,7);
+  assert.equal(parseUtteranceAnalysis(JSON.stringify({hasImportantCorrection:true,corrections}),latest).corrections.length,7);
+});
+test('meaning-changing apostrophes, decimals and commas are not discarded',async()=>{
+  const {parseTutorResult}=await provider();const corrections=[{original:'were happy',corrected:"we're happy",explanation:'Use we are for the intended subject and tense.'},{original:'35',corrected:'3.5',explanation:'The decimal changes the quantity.'},{original:"Let's eat grandma",corrected:"Let's eat, grandma",explanation:'The comma shows that you are addressing grandma.'}];
+  assert.equal(parseTutorResult(JSON.stringify({...valid,corrections}),"were happy about 35. Let's eat grandma.").corrections.length,3);
 });

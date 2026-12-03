@@ -122,14 +122,16 @@ function safeText(value: unknown, maximum: number): string {
 function feedbackComparison(value: string): string {
   const typos: Record<string, string> = { probally: "probably", wich: "which", opitions: "options", sistem: "system" };
   return value.toLowerCase().replace(/\b(probally|wich|opitions|sistem)\b/g, word => typos[word])
-    .replace(/[.,!?;:]/g, "").replace(/\s+/g, " ").trim();
+    .replace(/[’]/g, "'").replace(/\b([a-z]+)'nt\b/g, "$1n't")
+    // Punctuation can change meaning; its usefulness is assessed by the tutor prompt.
+    .replace(/\s+/g, " ").trim();
 }
 
 function currentCorrections(items: TutorCorrection[], latestMessage?: string): TutorCorrection[] {
   return items.filter(item =>
     (latestMessage === undefined || latestMessage.includes(item.original)) &&
     feedbackComparison(item.original) !== feedbackComparison(item.corrected)
-  ).slice(0, 2);
+  );
 }
 
 export function parseTutorResult(content: string, latestMessage?: string): ChatResult {
@@ -155,7 +157,7 @@ export function parseTutorResult(content: string, latestMessage?: string): ChatR
   const value = parsed as Record<string, unknown>;
   const reply = safeText(value.reply, 900);
   const corrections = Array.isArray(value.corrections)
-    ? value.corrections.slice(0, 5).map((item): TutorCorrection | null => {
+    ? value.corrections.map((item): TutorCorrection | null => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const correction = item as Record<string, unknown>;
       const original = safeText(correction.original, 300);
@@ -167,7 +169,7 @@ export function parseTutorResult(content: string, latestMessage?: string): ChatR
     }).filter((item): item is TutorCorrection => item !== null)
     : [];
   const vocabulary = Array.isArray(value.vocabulary)
-    ? value.vocabulary.slice(0, 5).map((item): TutorVocabulary | null => {
+    ? value.vocabulary.map((item): TutorVocabulary | null => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const word = item as Record<string, unknown>;
       const original = safeText(word.original, 120);
@@ -217,7 +219,7 @@ export function parseUtteranceAnalysis(
   }
   const value = parsed as Record<string, unknown>;
   const corrections = Array.isArray(value.corrections)
-    ? value.corrections.slice(0, 5).map((item): TutorCorrection | null => {
+    ? value.corrections.map((item): TutorCorrection | null => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const correction = item as Record<string, unknown>;
       const original = safeText(correction.original, 300);
@@ -346,7 +348,7 @@ export class GroqProvider implements AIProvider {
             ...request.messages,
           ],
           temperature: repair ? 0.2 : 0.65,
-          max_completion_tokens: 520,
+          max_completion_tokens: 2048,
           reasoning_effort: "low",
           include_reasoning: false,
           response_format: {
@@ -450,7 +452,7 @@ export class GroqProvider implements AIProvider {
             { role: "user", content: request.text },
           ],
           temperature: 0.2,
-          max_completion_tokens: 360,
+          max_completion_tokens: 2048,
           reasoning_effort: "low",
           include_reasoning: false,
           response_format: {

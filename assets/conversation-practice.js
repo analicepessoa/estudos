@@ -392,7 +392,7 @@
 
       const title=document.createElement('div');
       title.className='conversation-feedback-title';
-      title.innerHTML='<i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Small correction';
+      title.textContent='X-Ray Corrections';
       correctionBox.appendChild(title);
 
       message.corrections.forEach(correction=>{
@@ -410,7 +410,7 @@
         if(correction.explanation){
           const explanation=document.createElement('div');
           explanation.className='conversation-correction-explanation';
-          explanation.textContent=correction.explanation;
+          explanation.textContent=`→ ${correction.explanation}`;
           item.appendChild(explanation);
         }
         correctionBox.appendChild(item);
@@ -423,16 +423,15 @@
       vocabularyBox.className='conversation-feedback conversation-vocabulary';
       const title=document.createElement('div');
       title.className='conversation-feedback-title';
-      title.innerHTML='<i class="fa-solid fa-book-open" aria-hidden="true"></i> New vocabulary';
+      title.textContent='New vocabulary';
       vocabularyBox.appendChild(title);
       message.vocabulary.forEach(word=>{
         const item=document.createElement('div');
         item.className='conversation-vocabulary-item';
         const original=document.createElement('span');
-        original.textContent=word.original;
-        const arrow=document.createElement('i');
-        arrow.className='fa-solid fa-arrow-right';
-        arrow.setAttribute('aria-hidden','true');
+        original.textContent=`• ${word.original} `;
+        const arrow=document.createElement('span');
+        arrow.textContent='→ ';
         const english=document.createElement('strong');
         english.textContent=word.english;
         item.append(original,arrow,english);
@@ -767,7 +766,7 @@
       });
       if(error)throw error;
       const corrections=Array.isArray(data?.corrections)
-        ? data.corrections.slice(0,5).map(correctionWorthShowing).filter(Boolean)
+        ? data.corrections.map(correctionWorthShowing).filter(Boolean)
         : [];
       if(!data?.hasImportantCorrection||!corrections.length)return;
       item.corrections=corrections;
@@ -793,7 +792,7 @@
         const feedback=document.createElement('div');
         feedback.className='conversation-live-correction';
         const title=document.createElement('strong');
-        title.textContent='💡 Small correction';
+        title.textContent='X-Ray Corrections';
         feedback.appendChild(title);
         item.corrections.forEach(correction=>{
           const original=document.createElement('span');
@@ -805,7 +804,7 @@
           feedback.append(original,corrected);
           if(correction.explanation){
             const explanation=document.createElement('small');
-            explanation.textContent=correction.explanation;
+            explanation.textContent=`→ ${correction.explanation}`;
             feedback.appendChild(explanation);
           }
         });
@@ -933,10 +932,14 @@
     const original=String(item?.original||'').trim();
     const corrected=String(item?.corrected||'').trim();
     const explanation=String(item?.explanation||'').trim();
-    const comparable=value=>normalizedPreviewText(value).replace(/\s+/g,'');
+    const comparable=value=>{
+      const typos={probally:'probably',wich:'which',opitions:'options',sistem:'system'};
+      return String(value).toLowerCase().replace(/\b(probally|wich|opitions|sistem)\b/g,word=>typos[word])
+        .replace(/[’]/g,"'").replace(/\b([a-z]+)'nt\b/g,"$1n't")
+        .replace(/\s+/g,' ').trim();
+    };
     if(!original||!corrected)return null;
     if(comparable(original)===comparable(corrected))return null;
-    if(/\b(punctuation|comma|semicolon|period|capitalization|apostrophe|quotation marks)\b/i.test(explanation))return null;
     return {original,corrected,explanation};
   }
 
@@ -986,7 +989,7 @@
     if(!corrections.length&&/\bi play\s+(?:a lot of\s+)?games? with (?:a )?survival theme\b/i.test(normalized)){
       corrections.push(previewCorrection('games with survival theme','games with a survival theme',"Use 'a' before a singular countable noun."));
     }
-    return corrections.slice(0,5);
+    return corrections;
   }
 
   function teacherPreviewReply(){
@@ -1040,10 +1043,10 @@
     const reply=String(data?.reply||'').trim();
     if(!reply)throw new Error('O tutor respondeu sem texto. Tente novamente.');
     const corrections=Array.isArray(data?.corrections)
-      ? data.corrections.slice(0,5).map(correctionWorthShowing).filter(Boolean)
+      ? data.corrections.map(correctionWorthShowing).filter(Boolean)
       : [];
     const vocabulary=Array.isArray(data?.vocabulary)
-      ? data.vocabulary.slice(0,5).map(item=>({
+      ? data.vocabulary.map(item=>({
         original:String(item?.original||'').trim(),
         english:String(item?.english||'').trim()
       })).filter(item=>item.original&&item.english)
