@@ -18,7 +18,9 @@ The current frontend reads user.user_metadata from Auth responses, not decoded J
 - SQL regression assertions passed: unrelated claims, custom metadata, large fixtures, empty/null inputs and permissions.
 - Read-only projection checked against all 34 actual accounts: exact field preservation; maximum projected token metadata 213 bytes.
 - Direct execution as supabase_auth_admin could not be tested with the connector role (SET ROLE denied). Actual Auth refresh after activation is still required.
-- Activation NOT completed: Supabase dashboard requires user login.
+- Activation completed on 2026-12-07 at approximately 18:05 UTC. Dashboard shows ENABLED for public.portal_access_token_hook; no pre-existing Auth hooks were replaced.
+- Post-activation teacher portal access and real episode playback passed (readyState 4, time advancing, 66.081 seconds); media endpoint returned HTTP 200. That session was issued before activation, so this does not yet prove a newly issued compact JWT or affected-student playback.
+- At 18:06 UTC no new Auth login/refresh had occurred since activation. First real Auth refresh/sign-in and affected Android playback remain pending.
 - No frontend, PWA version, RLS, media permissions, stored metadata or progress changes in this release.
 
 ## Activate after login
