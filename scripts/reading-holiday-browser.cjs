@@ -19,8 +19,12 @@ async function main(){
   await audio.evaluate(el=>el.play());await page.waitForFunction(()=>!document.querySelector('#n84-recording').paused);
   const timing=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week1-timings.json'))).timings.find(item=>item[1]>60&&item[2]-item[1]>.15);
   await audio.evaluate(el=>el.pause());await audio.evaluate((el,item)=>{el.currentTime=(item[1]+item[2])/2;},timing);
-  try{await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),timing[0]);}
+  try{await page.waitForFunction(index=>Boolean(document.querySelector(`.n84-sentence.n84-speaking [data-n84-index="${index}"]`)),timing[0]);}
   catch(error){console.error('Audio diagnostics:',await page.evaluate(()=>({status:document.getElementById('n84-audio-status')?.textContent,words:document.querySelectorAll('.n84-word').length,time:document.querySelector('#n84-recording')?.currentTime,active:document.querySelector('.n84-speaking')?.dataset.n84Index})),timing);throw error;}
+  assert.ok(await page.locator('.n84-sentence.n84-speaking .n84-word').count()>1,'a complete sentence is highlighted');
+  assert.equal(await page.locator('.n84-word.n84-speaking').count(),0,'individual words are not highlighted');
+  await page.locator('.n84-sentence.n84-speaking').scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(root,'outputs/1984-sentence-mobile.png')});
   await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=600);
   const positions=await page.evaluate(()=>({audio:document.querySelector('.n84-audio').getBoundingClientRect().top,bar:document.querySelector('.reading-topbar').getBoundingClientRect().bottom}));
   assert.ok(positions.audio>=positions.bar-5&&positions.audio<positions.bar+30,'audio player remains accessible while reading');

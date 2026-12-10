@@ -1,5 +1,12 @@
 # Handoff
 
+## 1984 — áudio da Semana 4 e destaque por frase, 10/12/2026
+
+- Três WAVs fornecidos pela professora foram unidos em um MP3 contínuo de 525,4 segundos, preservando o ritmo mais lento e os originais. As duas junções seguem a narrativa. Os tempos por reconhecimento local alinharam 1.123 de 1.186 palavras totais (94,7%); o End of Chapter com 40 palavras não está na gravação e permanece no texto.
+- Semanas 1–4 usam destaque da frase em andamento, agrupando os tempos das palavras já existentes; dicionário clicável, pausa, retomada, avanço e parada preservados. Marcação aproximada, sem realçar trechos sem correspondência. Semana 5 e 6 continuam com voz do aparelho.
+- Arquivos de tempo são incluídos no cache; áudio contínuo é reproduzido sob demanda e requer conexão. Cache previsto ap-english-v151.
+- Testados navegador móvel e sequência completa das seis semanas, incluindo reprodução, parada, troca de posição, manutenção do destaque na mesma frase, junções do áudio, dicionário em frase destacada e progresso. Integração preserva Ask Kookie v20261203.4; testes do handler passaram, enquanto o teste do vídeo real foi pulado por não haver MP4 de teste no checkout.
+
 ## 1984 — narração da Semana 3, 03/12/2026
 
 - Três WAVs fornecidos pela professora unidos em um MP3 contínuo de 473,6 segundos; arquivos originais preservados. As palavras foram alinhadas por reconhecimento local, com 1.217 de 1.270 palavras totais correspondentes (95,8%); os 50 termos do End of Chapter não constam na gravação e seguem disponíveis no texto.

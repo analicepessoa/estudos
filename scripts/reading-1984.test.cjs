@@ -16,7 +16,7 @@ test('all Metamorphosis story words have offline dictionary meanings',()=>{
  }
 });
 test('narration timings match the chapter and stay in reading order',()=>{
- for(let n=1;n<=3;n++){
+ for(let n=1;n<=4;n++){
   const w=weeks[n-1].week,text=[w.chapter_opening.intro,...w.story.paragraphs,...w.end_of_chapter].join(' ');
   const count=text.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g).length;
   const data=JSON.parse(fs.readFileSync(path.join(root,`livros/1984/app/audio/week${n}-timings.json`)));
@@ -43,7 +43,7 @@ test('reader and integration scripts parse',()=>{
  const files=['index.html'];
  if(fs.existsSync(path.join(root,'scratch/release-1984/index.html')))files.push('scratch/release-1984/index.html');
  for(const file of files){
-  const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.includes('assets/reading/reader-1984.js?v=149'));
+  const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.includes('assets/reading/reader-1984.js?v=151'));
   for(const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))if(!m[1].includes('src=')&&m[2].trim())new vm.Script(m[2]);
  }
 });

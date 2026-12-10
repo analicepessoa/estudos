@@ -138,7 +138,7 @@
   function stopChapterAudio(){
     if(!session)return;
     const player=page()?.querySelector('#n84-recording');
-    if(player){player.dataset.stopped='1';player.pause();try{player.currentTime=0;}catch(error){};page()?.querySelector('.n84-speaking')?.classList.remove('n84-speaking');}
+    if(player){player.dataset.stopped='1';player.pause();try{player.currentTime=0;}catch(error){};player.dispatchEvent(new Event('timeupdate'));}
     if(session.audioPlaying)stopReadingAudio(false);
     session.audioToken=(session.audioToken||0)+1;
     session.audioPlaying=false;
@@ -197,7 +197,11 @@
     if(pause)pause.textContent=session.audioPaused?'Continuar':'Pausar';
     if(status)status.textContent=session.audioPaused?'Áudio pausado.':'Lendo o capítulo em inglês…';
   }
-  function words(text,counter){return String(text).split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/g).map((part,i)=>i%2?`<button type="button" class="n84-word" data-n84-index="${counter.value++}" data-n84-word="${safe(part.toLowerCase().replace(/’/g,"'"))}" aria-label="Significado de ${safe(part)}">${safe(part)}</button>`:safe(part)).join('');}
+  function words(text,counter){
+    const value=String(text);
+    const sentences=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('en',{granularity:'sentence'}).segment(value)].map(item=>item.segment):(value.match(/[^.!?]+(?:[.!?]+\s*|$)/g)||[value]);
+    return sentences.map(sentence=>`<span class="n84-sentence">${sentence.split(/([A-Za-z]+(?:['’][A-Za-z]+)*)/g).map((part,i)=>i%2?`<button type="button" class="n84-word" data-n84-index="${counter.value++}" data-n84-word="${safe(part.toLowerCase().replace(/’/g,"'"))}" aria-label="Significado de ${safe(part)}">${safe(part)}</button>`:safe(part)).join('')}</span>`).join('');
+  }
   function followNarration(player,week){
     const owner=session,wordElements=[...page().querySelectorAll('.n84-word')];
     let timings=[],active=null,frame=null;
@@ -208,27 +212,33 @@
       const time=player.currentTime;let lo=0,hi=timings.length-1,index=-1;
       while(lo<=hi){const mid=(lo+hi)>>1;if(timings[mid][1]<=time){index=mid;lo=mid+1;}else hi=mid-1;}
       const item=index>=0?timings[index]:null;
-      const next=item&&time<=item[2]+.08?wordElements[item[0]]:null;
+      const next=item&&time<=item[2]+.18?item[3]:null;
       if(next!==active){clear();if(next){next.classList.add('n84-speaking');active=next;}}
     }
     function tick(){paint();if(!player.paused&&!player.ended&&player.isConnected)frame=requestAnimationFrame(tick);else frame=null;}
-    player.addEventListener('play',()=>{delete player.dataset.stopped;stopReadingAudio(false);if(timings.length)document.getElementById('n84-audio-status').textContent='Acompanhe no texto as palavras destacadas.';if(frame===null)frame=requestAnimationFrame(tick);});
+    player.addEventListener('play',()=>{delete player.dataset.stopped;stopReadingAudio(false);if(timings.length)document.getElementById('n84-audio-status').textContent='Acompanhe no texto a frase destacada.';if(frame===null)frame=requestAnimationFrame(tick);});
     player.addEventListener('pause',()=>{if(frame!==null)cancelAnimationFrame(frame);frame=null;paint();});
     player.addEventListener('seeking',paint);player.addEventListener('timeupdate',paint);
     player.addEventListener('ended',()=>{clear();if(session===owner&&player.isConnected)document.getElementById('n84-audio-status').textContent='Fim da narração.';});
     player.addEventListener('error',()=>{clear();const status=page()?.querySelector('#n84-audio-status');if(status)status.textContent='Não foi possível carregar o áudio. Confira sua conexão e tente novamente.';});
-    fetch(`${BASE}audio/week${week}-timings.json?v=149`).then(response=>{if(!response.ok)throw Error('Tempos indisponíveis');return response.json();}).then(data=>{
+    fetch(`${BASE}audio/week${week}-timings.json?v=151`).then(response=>{if(!response.ok)throw Error('Tempos indisponíveis');return response.json();}).then(data=>{
       if(session!==owner||!player.isConnected)return;
       if(data.version!==1||data.week!==week||data.wordCount!==wordElements.length||!Array.isArray(data.timings))throw Error('Tempos incompatíveis');
-      timings=data.timings;if(!player.paused)document.getElementById('n84-audio-status').textContent='Acompanhe no texto as palavras destacadas.';paint();
-    }).catch(()=>{if(session===owner&&player.isConnected)document.getElementById('n84-audio-status').textContent='Áudio disponível. A marcação das palavras não está disponível agora.';});
+      for(const [index,start,end] of data.timings){
+        const sentence=wordElements[index]?.closest('.n84-sentence');if(!sentence)continue;
+        const previous=timings[timings.length-1];
+        if(previous&&previous[3]===sentence&&start-previous[2]<=2)previous[2]=Math.max(previous[2],end);
+        else timings.push([index,start,end,sentence]);
+      }
+      if(!player.paused)document.getElementById('n84-audio-status').textContent='Acompanhe no texto a frase destacada.';paint();
+    }).catch(()=>{if(session===owner&&player.isConnected)document.getElementById('n84-audio-status').textContent='Áudio disponível. O destaque das frases não está disponível agora.';});
   }
   function read(){
     if(!valid())return close();
     const w=session.data.week;
     const insertAt={1:115,2:174,3:160,4:162,5:90,6:53}[session.week];
     const counter={value:0};
-    const controls=w.number<=3?`<div class="n84-audio-buttons"><button type="button" data-n84-stop>Parar</button></div><audio id="n84-recording" controls preload="metadata" src="${BASE}audio/week${w.number}-complete.mp3?v=149" aria-label="Narração da Semana ${w.number}"></audio><span id="n84-audio-status" aria-live="polite">Acompanhe no texto as palavras destacadas.</span>`:`<div class="n84-audio-buttons"><button type="button" data-n84-audio>Ouvir capítulo</button><button type="button" data-n84-pause disabled>Pausar</button><button type="button" data-n84-stop disabled>Parar</button></div><span id="n84-audio-status" aria-live="polite">Áudio em inglês, com a voz disponível no seu aparelho.</span>`;
+    const controls=w.number<=4?`<div class="n84-audio-buttons"><button type="button" data-n84-stop>Parar</button></div><audio id="n84-recording" controls preload="metadata" src="${BASE}audio/week${w.number}-complete.mp3?v=151" aria-label="Narração da Semana ${w.number}"></audio><span id="n84-audio-status" aria-live="polite">Acompanhe no texto a frase destacada.</span>`:`<div class="n84-audio-buttons"><button type="button" data-n84-audio>Ouvir capítulo</button><button type="button" data-n84-pause disabled>Pausar</button><button type="button" data-n84-stop disabled>Parar</button></div><span id="n84-audio-status" aria-live="polite">Áudio em inglês, com a voz disponível no seu aparelho.</span>`;
     view(`<article class="n84-reader"><small>Week ${w.number} of 6 · Chapter ${w.chapter_number}</small><h1>${safe(w.title)}</h1><div class="n84-audio">${controls}</div><p class="n84-hint">Toque em qualquer palavra em inglês para ver uma explicação em português, sem sair da leitura.</p><p>${words(w.chapter_opening.intro,counter)}</p><img class="n84-illustration" src="${BASE+w.chapter_opening.asset}" alt="${safe(w.chapter_opening.alt_text)}"><hr>${w.story.paragraphs.map((p,i)=>`${i===insertAt?`<img class="n84-illustration ${w.number===3?'n84-warm':''}" src="${BASE+w.story.secondary_illustration.asset}" alt="${safe(w.story.secondary_illustration.alt_text)}">`:''}<p class="n84-story">${words(p,counter)}</p>`).join('')}<section class="n84-end"><small>End of Chapter</small>${w.end_of_chapter.map(p=>`<p>${words(p,counter)}</p>`).join('')}<button type="button" class="n84-primary" data-n84-story-done>Concluir leitura e ir para as atividades</button></section></article>`,'story');
     const player=page()?.querySelector('#n84-recording');
     if(player)followNarration(player,w.number);

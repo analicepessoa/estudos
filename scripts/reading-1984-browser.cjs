@@ -33,6 +33,7 @@ async function main(){
   assert.equal(await page.locator('.n84-question').count(),0);
   const book=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/week1_app_content.json')));
   assert.deepEqual(await page.locator('.n84-story').allTextContents(),book.week.story.paragraphs);
+  assert.ok(await page.locator('.n84-reader > p').nth(1).locator('.n84-sentence').count()>1,'a multi-sentence introduction is divided into separate sentences');
   const player=page.locator('#n84-recording');
   assert.ok((await player.getAttribute('src')).includes('week1-complete.mp3'));
   await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
@@ -45,9 +46,17 @@ async function main(){
   await page.locator('[data-n84-stop]').click();
   assert.equal(await player.evaluate(el=>el.paused&&el.currentTime===0),true,'stop pauses and returns to start');
   const wordTiming=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week1-timings.json'))).timings.find(x=>x[1]>45&&x[2]-x[1]>.15);
-  await player.evaluate(el=>el.play());await player.evaluate(el=>el.pause());
+  await player.evaluate(el=>el.play());await page.waitForFunction(()=>Boolean(document.querySelector('.n84-sentence.n84-speaking')));await player.evaluate(el=>el.pause());
   await player.evaluate((el,t)=>{el.currentTime=(t[1]+t[2])/2;},wordTiming);
-  await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),wordTiming[0]);
+  await page.waitForFunction(index=>Boolean(document.querySelector(`.n84-sentence.n84-speaking [data-n84-index="${index}"]`)),wordTiming[0]);
+  assert.ok(await page.locator('.n84-sentence.n84-speaking .n84-word').count()>1,'the entire sentence is highlighted');
+  assert.equal(await page.locator('.n84-word.n84-speaking').count(),0,'individual words are not highlighted');
+  const sentenceIndices=await page.locator('.n84-sentence.n84-speaking .n84-word').evaluateAll(elements=>elements.map(el=>Number(el.dataset.n84Index)));
+  const sameSentence=JSON.parse(fs.readFileSync(path.join(root,'livros/1984/app/audio/week1-timings.json'))).timings.find(item=>item[0]!==wordTiming[0]&&sentenceIndices.includes(item[0]));
+  assert.ok(sameSentence,'the selected sentence has another timed word');
+  await page.evaluate(()=>window.selectedSentence=document.querySelector('.n84-sentence.n84-speaking'));
+  await player.evaluate((el,t)=>new Promise(resolve=>{el.addEventListener('seeked',resolve,{once:true});el.currentTime=(t[1]+t[2])/2;}),sameSentence);
+  assert.equal(await page.evaluate(()=>document.querySelector('.n84-sentence.n84-speaking')===window.selectedSentence),true,'highlight stays on the same sentence as narration moves between its words');
   await page.locator('[data-n84-stop]').click();
   assert.equal(await page.locator('.n84-speaking').count(),0,'stop removes the word highlight');
   await page.locator('#reading-overlay').evaluate(el=>el.scrollTop=500);
@@ -126,27 +135,27 @@ async function main(){
   for(const n of [2,3,4,5,6]){
    await page.locator(`[data-n84-open="${n}"]`).last().click();await page.locator('.n84-story').first().waitFor();
    assert.equal(await page.locator('.n84-question').count(),0);
-   if(n===2||n===3){
+   if(n===2||n===3||n===4){
     const second=page.locator('#n84-recording');assert.ok((await second.getAttribute('src')).includes(`week${n}-complete.mp3`));
     await page.waitForFunction(()=>Number.isFinite(document.querySelector('#n84-recording').duration));
-    const duration=await second.evaluate(el=>el.duration);assert.ok(n===2?duration>538&&duration<542:duration>472&&duration<476,`week ${n} includes all three source files`);
+    const duration=await second.evaluate(el=>el.duration);assert.ok(n===2?duration>538&&duration<542:n===3?duration>472&&duration<476:duration>524&&duration<528,`week ${n} includes all three source files`);
     const allTimings=JSON.parse(fs.readFileSync(path.join(root,`livros/1984/app/audio/week${n}-timings.json`))).timings;
     const timing=allTimings.find(x=>x[1]>60&&x[2]-x[1]>.15);
     await second.evaluate(el=>el.play());await page.waitForFunction(()=>Boolean(document.querySelector('.n84-speaking')));await second.evaluate(el=>el.pause());
     await second.evaluate((el,t)=>{el.currentTime=(t[1]+t[2])/2;},timing);
-    await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),timing[0]);
-    if(n===3){
-     assert.notEqual(await page.locator('.n84-speaking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','spoken word is visibly highlighted');
-     await page.locator('.n84-speaking').click();assert.equal(await page.locator('.n84-dictionary[open]').count(),1,'highlighted words still open the dictionary');await page.keyboard.press('Escape');
-     for(const target of [194,375]){
+    await page.waitForFunction(index=>Boolean(document.querySelector(`.n84-sentence.n84-speaking [data-n84-index="${index}"]`)),timing[0]);
+    if(n===3||n===4){
+     assert.notEqual(await page.locator('.n84-speaking').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)','spoken sentence is visibly highlighted');
+     await page.locator('.n84-speaking .n84-word').first().click();assert.equal(await page.locator('.n84-dictionary[open]').count(),1,'words in highlighted sentences still open the dictionary');await page.keyboard.press('Escape');
+     for(const target of (n===3?[194,375]:[221,434])){
      const near=allTimings.filter(item=>item[2]-item[1]>.15).reduce((a,b)=>Math.abs(b[1]-target)<Math.abs(a[1]-target)?b:a);
      await second.evaluate((el,item)=>{el.currentTime=(item[1]+item[2])/2;},near);
-     await page.waitForFunction(index=>document.querySelector('.n84-speaking')?.dataset.n84Index===String(index),near[0]);
-     assert.ok((await second.getAttribute('src')).includes('week3-complete.mp3'),'source stays continuous across original parts');
+     await page.waitForFunction(index=>Boolean(document.querySelector(`.n84-sentence.n84-speaking [data-n84-index="${index}"]`)),near[0]);
+     assert.ok((await second.getAttribute('src')).includes(`week${n}-complete.mp3`),'source stays continuous across original parts');
     }}
     await page.locator('[data-n84-stop]').click();assert.equal(await second.evaluate(el=>el.paused&&el.currentTime===0),true);
    }
-   if(n===4){
+   if(n===5){
     await page.locator('[data-n84-audio]').click();
     assert.ok((await page.evaluate(()=>audioPlayed.at(-1))).length>100);
     await page.locator('[data-n84-pause]').click();assert.equal(await page.locator('[data-n84-pause]').innerText(),'Continuar');
