@@ -13,7 +13,7 @@ week, input_dir, output_dir, model_dir = sys.argv[1:]
 week = int(week)
 input_dir, output_dir = Path(input_dir), Path(output_dir)
 parts = sorted(input_dir.glob(f'1984 semana {week} audio *.wav'))
-if len(parts) != {1: 2, 2: 3, 3: 3, 4: 3}[week]:
+if len(parts) != {1: 2, 2: 3, 3: 3, 4: 3, 5: 3}[week]:
     raise ValueError(f'Unexpected audio part count for week {week}: {len(parts)}')
 output_dir.mkdir(parents=True, exist_ok=True)
 chapter = json.loads((output_dir.parent / f'week{week}_app_content.json').read_text(encoding='utf-8'))['week']

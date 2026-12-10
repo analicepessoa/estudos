@@ -1,5 +1,11 @@
 # Handoff
 
+## 1984 — narração da Semana 5, 10/12/2026
+
+- Três WAVs fornecidos pela professora foram reunidos em um MP3 contínuo de 589,6 segundos, preservando o ritmo da gravação e os arquivos originais. As junções seguem a narrativa; o alinhamento encontrou 1.138 de 1.218 palavras totais (93,4%). As 46 palavras do End of Chapter não constam na gravação e seguem no texto. O leitor usa pausa, retomada, avanço e parada com destaque aproximado da frase; dicionário e progresso preservados.
+- As semanas 1–5 têm narração gravada; a Semana 6 continua com a voz do aparelho até receber o áudio. Cache previsto ap-english-v152; áudio sob demanda requer conexão.
+- Testes de conteúdo e navegação das seis semanas passaram, incluindo pausa, retomada, busca nas duas junções, frase destacada e dicionário da Semana 5; biblioteca de férias validada no navegador móvel com dados fictícios.
+
 ## 1984 — áudio da Semana 4 e destaque por frase, 10/12/2026
 
 - Três WAVs fornecidos pela professora foram unidos em um MP3 contínuo de 525,4 segundos, preservando o ritmo mais lento e os originais. As duas junções seguem a narrativa. Os tempos por reconhecimento local alinharam 1.123 de 1.186 palavras totais (94,7%); o End of Chapter com 40 palavras não está na gravação e permanece no texto.
